@@ -12,4 +12,21 @@ contextBridge.exposeInMainWorld('tikitaka', {
       return () => ipcRenderer.removeListener('patterns:changed', listener);
     },
   },
+  agents: {
+    list: () => ipcRenderer.invoke('agents:list'),
+    connect: (id) => ipcRenderer.invoke('agents:connect', id),
+    disconnect: (id) => ipcRenderer.invoke('agents:disconnect', id),
+    copyConfig: () => ipcRenderer.invoke('agents:copy-config'),
+  },
+  player: {
+    onCommand: (handler) => {
+      ipcRenderer.on('player:command', async (_event, { requestId, ...cmd }) => {
+        try {
+          ipcRenderer.send('player:result', { requestId, ok: true, result: await handler(cmd) });
+        } catch (err) {
+          ipcRenderer.send('player:result', { requestId, ok: false, error: err.message });
+        }
+      });
+    },
+  },
 });

@@ -62,5 +62,40 @@
       len: p.bars.length * p.beats * p.spb, tracks, click: !!opts.click, loop: opts.loop !== false };
   }
 
-  return { INSTRUMENTS, DIVISIONS, LIMITS, DEFAULT_NAME, dots, fit, newId, fixBar, fixPattern, emptyBar, starterPattern, toGroove };
+  const HIT_CHARS = /^[.xXg]*$/;
+  const STICK_CHARS = /^[.RL]*$/;
+  const MAX_BARS = 64;
+
+  function validatePattern(p) {
+    const errors = [];
+    const inRange = (v, [min, max]) => Number.isInteger(v) && v >= min && v <= max;
+    if (typeof p.name !== 'string' || !p.name.trim()) errors.push('name: must be a non-empty string');
+    if (!inRange(p.bpm, LIMITS.bpm)) errors.push(`bpm: must be an integer from ${LIMITS.bpm[0]} to ${LIMITS.bpm[1]}`);
+    if (!inRange(p.beats, LIMITS.beats)) errors.push(`beats: must be an integer from ${LIMITS.beats[0]} to ${LIMITS.beats[1]}`);
+    if (!DIVISIONS.some((d) => d.spb === p.spb)) errors.push(`spb: must be one of ${DIVISIONS.map((d) => d.spb).join(', ')}`);
+    if (!Array.isArray(p.bars) || !p.bars.length || p.bars.length > MAX_BARS) {
+      errors.push(`bars: must be an array of 1 to ${MAX_BARS} bars`);
+      return errors;
+    }
+    if (errors.length) return errors;
+    const n = p.beats * p.spb;
+    const keys = INSTRUMENTS.map((i) => i.key);
+    p.bars.forEach((bar, i) => {
+      const at = `bar ${i + 1}`;
+      const tracks = (bar && bar.tracks) || {};
+      Object.keys(tracks).forEach((key) => {
+        const str = tracks[key];
+        if (!keys.includes(key)) errors.push(`${at}: unknown instrument "${key}" (use ${keys.join(', ')})`);
+        else if (typeof str !== 'string' || !HIT_CHARS.test(str)) errors.push(`${at}, ${key}: only . x X g are allowed`);
+        else if (str.length !== n) errors.push(`${at}, ${key}: expected ${n} steps, got ${str.length}`);
+      });
+      if (bar && bar.sticking !== undefined && bar.sticking !== '') {
+        if (typeof bar.sticking !== 'string' || !STICK_CHARS.test(bar.sticking)) errors.push(`${at}, sticking: only . R L are allowed`);
+        else if (bar.sticking.length !== n) errors.push(`${at}, sticking: expected ${n} steps, got ${bar.sticking.length}`);
+      }
+    });
+    return errors;
+  }
+
+  return { INSTRUMENTS, DIVISIONS, LIMITS, MAX_BARS, DEFAULT_NAME, dots, fit, newId, fixBar, fixPattern, emptyBar, starterPattern, toGroove, validatePattern };
 });

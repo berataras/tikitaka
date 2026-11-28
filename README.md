@@ -65,6 +65,15 @@ Open the DMG and drag **Tikitaka** into **Applications**.
 
 Settings and patterns are saved automatically.
 
+### Use Tikitaka from your AI agent
+
+Tikitaka includes an MCP server, so an AI agent can create, edit and play your drum patterns, e.g.
+*"Write the verse drum pattern of my favourite song in Tikitaka and play it."*
+
+Click **Agents** (top right) and press **Connect** next to your agent: Claude Desktop, Claude Code, Codex,
+Cursor, VS Code or Gemini CLI. For other agents press **Copy config** and paste it into their MCP settings.
+Tikitaka must be open while the agent uses it. Details: [docs/agent-integration.md](docs/agent-integration.md).
+
 ## How it works
 
 `src/audio.js` uses a Web Audio "lookahead" scheduler: a timer wakes up regularly and schedules upcoming
@@ -94,14 +103,20 @@ right-click the app in Finder and choose **Open**.
 ## Project structure
 
 ```
-main.js          Electron main process (window, Dock icon)
-preload.js       Preload script
+main.js          Electron main process (window, Dock icon, single instance)
+preload.js       Preload script (pattern, agent and player IPC)
+main/patterns/   Pattern service and storage (patterns.json)
+main/mcp/        MCP server, Unix socket and the stdio bridge agents start
+main/agents/     "Connect agents" config writers (Claude, Codex, Cursor, VS Code, Gemini CLI)
+main/player.js   Play / stop requests from agents to the window
 src/index.html   UI markup
 src/styles.css   Styles
 src/app.js       UI logic, settings, practice tools
 src/audio.js     Audio engine: lookahead scheduler, synthesized clicks, drum sample playback
 src/grooves.js   Backing groove patterns
-src/patterns.js  Drum kit definition and saved user patterns
+src/pattern-core.js  Shared pattern rules and validation (UI + main process)
+src/patterns.js  Pattern store in the window, backed by the main-process service
+src/agents.js    Connect agents window
 src/editor.js    Drum Editor (grid, playback, bar arranger)
 src/notation.js  Drum notation rendering
 src/sounds/      Optional drum samples (not included; see Sounds)
@@ -109,7 +124,7 @@ scripts/         make-drum-sounds.js: builds src/sounds/ from a folder of <key>.
 src/vendor/      VexFlow (music notation library)
 src/fonts/       Archivo font files
 build/           App icon (SVG source, PNG, ICNS)
-docs/            Screenshots
+docs/            Screenshots, agent integration notes
 ```
 
 ## Credits

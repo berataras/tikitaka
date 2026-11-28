@@ -12,6 +12,7 @@
     <button data-tab="metronome" class="active">Metronome</button>
     <button data-tab="editor">Drum Editor</button>
   </nav>
+  <button class="agents-btn" id="agentsBtn" title="Connect AI agents">Agents</button>
   <div class="layout">
     <main class="stage">
       <div class="view-toggle" id="viewToggle">
@@ -207,6 +208,23 @@
     </div>
   </section>
 
+  <div class="pe-modal agents-modal" id="agentsModal" hidden>
+    <div class="pe-modal-box agents-box" role="dialog" aria-label="Connect agents">
+      <header class="pe-modal-head">
+        <div>
+          <h2>Connect agents</h2>
+          <p class="hint">Let your AI agent create, edit and play Tikitaka patterns. Tikitaka must be open while the agent uses it.</p>
+        </div>
+        <button id="agentsDone" class="open-btn">Done</button>
+      </header>
+      <div class="agents-list" id="agentsList"></div>
+      <footer class="agents-foot">
+        <span>Other agents (Windsurf, Zed…): paste this into their MCP settings.</span>
+        <button id="agentsCopy">Copy config</button>
+      </footer>
+    </div>
+  </div>
+
   <script src="grooves.js"></script>
   <script src="pattern-core.js"></script>
   <script src="patterns.js"></script>
@@ -215,5 +233,6 @@
   <script src="audio.js"></script>
   <script src="app.js"></script>
   <script src="editor.js"></script>
+  <script src="agents.js"></script>
 </body>
 </html>

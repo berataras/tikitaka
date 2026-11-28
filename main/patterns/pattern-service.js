@@ -56,6 +56,29 @@ function createPatternService(repository) {
     return clone(next);
   }
 
+  function assertValid(p) {
+    const errors = PatternCore.validatePattern(p);
+    if (errors.length) throw patternError('invalid_pattern', `Invalid pattern:\n- ${errors.join('\n- ')}`);
+  }
+
+  async function createPattern(input, { source } = {}) {
+    const p = { id: PatternCore.newId(), name: input.name, bpm: input.bpm, beats: input.beats, spb: input.spb, bars: input.bars };
+    assertValid(p);
+    return save(p, { source, expectedRevision: 0 });
+  }
+
+  async function updatePattern(id, changes, { source, expectedRevision } = {}) {
+    const i = indexOf(id);
+    if (i < 0) throw patternError('not_found', `Pattern ${id} not found.`);
+    const prev = items[i];
+    const gridChanged = (changes.beats !== undefined && changes.beats !== prev.beats) || (changes.spb !== undefined && changes.spb !== prev.spb);
+    if (gridChanged && changes.bars === undefined) throw patternError('invalid_pattern', 'bars are required when beats or spb change.');
+    const next = clone(prev);
+    ['name', 'bpm', 'beats', 'spb', 'bars'].forEach((k) => { if (changes[k] !== undefined) next[k] = clone(changes[k]); });
+    assertValid(next);
+    return save(next, { source, expectedRevision });
+  }
+
   async function remove(id, { source } = {}) {
     const i = indexOf(id);
     if (i < 0) throw patternError('not_found', `Pattern ${id} not found.`);
@@ -74,6 +97,8 @@ function createPatternService(repository) {
     get,
     importLegacy,
     save,
+    createPattern,
+    updatePattern,
     remove,
     onChange,
     get hasStoredData() { return hasStoredData; },

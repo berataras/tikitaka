@@ -1,6 +1,6 @@
 # Agent integration (MCP)
 
-Status: decided, in development on `feature/mcp-integration`. Pushed only after it works end to end.
+Status: steps 1–3 built on `feature/mcp-integration`. Pushed only after it works end to end.
 
 ## Goal
 
@@ -12,13 +12,18 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
 
 1. **Protocol: MCP.** One standard that every major agent supports.
 2. **The app must be open.** Working while Tikitaka is closed is not a requirement.
-   If the app is closed, the MCP server answers with a clear "Tikitaka is not running" error
-   (it may also launch the app).
+   If the app is closed, the bridge launches the installed app and waits for it (up to 15 s).
+   When it cannot (e.g. running from source), it exits with "Tikitaka is not running".
 3. **Transport: stdio bridge + Unix socket, no network port.**
-   - The agent starts `Tikitaka --mcp` (stdio MCP server shipped inside the app bundle).
-   - The bridge forwards each request over a Unix socket in
-     `~/Library/Application Support/Tikitaka/` to the running app's main process.
+   - The agent starts the bridge `main/mcp/bridge.js` with the app's own binary in Node mode
+     (`ELECTRON_RUN_AS_NODE=1`), so no window or Dock icon appears for it. The bridge has no
+     dependencies and only pipes stdin / stdout to the socket.
+   - The socket is `~/Library/Application Support/Tikitaka/mcp.sock` (mode 0600).
+     `TIKITAKA_SOCKET` overrides the path for both sides (used for isolated testing).
+   - The MCP server itself runs in the app's main process (`main/mcp/socket-server.js`):
+     one MCP session per socket connection.
    - No localhost HTTP server, so no auth token or Origin checks are needed.
+   - The app holds a single-instance lock so only one copy serves the socket.
 4. **Layering (cloud ready).**
    ```
    MCP tools ──> PatternService ──> PatternRepository (interface)
@@ -39,19 +44,40 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
    - `list_patterns`, `get_pattern`
    - `create_pattern({ name, bpm, beats, spb, bars })`
    - `update_pattern`, `delete_pattern`
-   - `play_pattern({ id, bpm?, loop? })`, `stop`
+   - `play_pattern({ id, bpm?, loop? })`, `stop_playback`
+   - `update_pattern` requires the `revision` the agent last read.
+   - Tools live in `main/mcp/server.js`; play / stop go to the renderer through
+     `main/player.js` (request / reply over IPC) and open the Drum Editor.
+   - Changes made by an agent are broadcast to the renderer, which refreshes the open editor.
    - A resource documents the pattern format (`.` empty, `x` normal, `X` accent, `g` ghost;
      sticking `.`, `R`, `L`) so the agent can write it directly.
    - Validation errors are specific (e.g. "bar 3, snare: expected 16 steps, got 12")
      so the agent can fix its own mistakes.
    - A `revision` field on each pattern prevents silent overwrites when the UI and an agent
      edit at the same time.
-6. **One-click setup: "Connect agents" screen in the app.**
-   - Detects installed agents and adds only the `tikitaka` entry to their config:
-     Claude Desktop (`claude_desktop_config.json`, or a `.mcpb` package),
-     Claude Code (`claude mcp add`), Cursor / VS Code (`mcp.json`), Codex (`~/.codex/config.toml`).
-   - Backs up the config file before writing; never changes other entries; can also remove the entry.
-   - First version: Claude Desktop and Claude Code.
+6. **One-click setup: "Connect agents" screen in the app** (**Agents** button, top right).
+   - Supported: Claude Desktop, Claude Code, Codex, Cursor, VS Code, Gemini CLI. Only well-known agents;
+     everything else uses the **Copy config** button (generic `mcpServers` JSON).
+   - Adds or removes only the `tikitaka` entry in each agent's user config:
+
+     | Agent | File | Shape |
+     |---|---|---|
+     | Claude Desktop | `~/Library/Application Support/Claude/claude_desktop_config.json` | `mcpServers.tikitaka` |
+     | Claude Code | `~/.claude.json` | `mcpServers.tikitaka` |
+     | Codex | `~/.codex/config.toml` | `[mcp_servers.tikitaka]` + `[mcp_servers.tikitaka.env]` |
+     | Cursor | `~/.cursor/mcp.json` | `mcpServers.tikitaka` |
+     | VS Code | `~/Library/Application Support/Code/User/mcp.json` | `servers.tikitaka` with `"type": "stdio"` |
+     | Gemini CLI | `~/.gemini/settings.json` | `mcpServers.tikitaka` |
+
+   - Config files are edited directly (no agent CLIs), because the CLIs are often not installed.
+     A `.tikitaka-backup` copy is written first, the file mode is kept, and the write is atomic.
+     JSON with comments is not rewritten; the user is told to use Copy config instead.
+     Codex TOML is edited as text: only the `mcp_servers.tikitaka` tables are replaced, the rest
+     of the file stays byte for byte.
+   - Status per agent: connected, points to an old Tikitaka location (app moved → Reconnect),
+     not connected, not found on this Mac (sorted last).
+   - Code: `main/agents/clients.js` (readers / writers), `main/agents/ipc.js`, `src/agents.js`.
+   - `TIKITAKA_AGENT_HOME` replaces the home folder for all agent config paths (testing only).
 7. **Later, with a cloud backend: remote MCP.** A hosted MCP endpoint with OAuth next to the
    backend, reusing the same tool module with a different transport. Users then only add a URL,
    and patterns follow the account across devices. The local bridge stays for live actions
@@ -62,9 +88,25 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
 - No per-bar time signature or tempo changes.
 - No song sections (verse / chorus); a song is written as separate patterns for now.
 
+## Manual connection (what the "Connect agents" screen writes)
+
+```json
+{
+  "mcpServers": {
+    "tikitaka": {
+      "command": "/Applications/Tikitaka.app/Contents/MacOS/Tikitaka",
+      "args": ["/Applications/Tikitaka.app/Contents/Resources/app.asar/main/mcp/bridge.js"],
+      "env": { "ELECTRON_RUN_AS_NODE": "1" }
+    }
+  }
+}
+```
+
+From source: `"command": "node", "args": ["<repo>/main/mcp/bridge.js"]` while `npm start` is running.
+
 ## Plan
 
-1. Extract `PatternService` + `LocalRepository`, move storage out of the renderer, migrate `localStorage`.
-2. Tool module + `Tikitaka --mcp` stdio bridge + Unix socket in the main process, including play / stop.
-3. "Connect agents" screen (Claude Desktop, Claude Code first).
+1. Done: extract `PatternService` + `LocalRepository`, move storage out of the renderer, migrate `localStorage`.
+2. Done: tool module + `Tikitaka --mcp` stdio bridge + Unix socket in the main process, including play / stop.
+3. Done: "Connect agents" screen (Claude Desktop, Claude Code first).
 4. Later: backend, `CloudRepository`, remote MCP.

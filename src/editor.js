@@ -475,5 +475,23 @@ window.PatternEditor = (() => {
     if (playing) engine.groove = PatternStore.toGroove(cur, { loop, click: clickOn });
   });
 
+  function playRemote({ id, bpm, loop: loopOpt }) {
+    const p = PatternStore.get(id);
+    if (!p) throw new Error(`Pattern ${id} not found.`);
+    open();
+    if (p !== cur) select(p);
+    if (bpm !== undefined) setPatternBpm(bpm);
+    if (loopOpt !== undefined) { loop = loopOpt; renderControls(); }
+    if (playing) stopPlay();
+    startPlay();
+    return { playing: true, pattern: cur.name, bpm: cur.bpm, loop };
+  }
+  function stopRemote() {
+    if (playing) stopPlay();
+    if (engine.running) stop();
+    return { playing: false };
+  }
+  window.tikitaka.player.onCommand((cmd) => (cmd.action === 'play' ? playRemote(cmd) : stopRemote()));
+
   return { open, close, isOpen: () => isOpen };
 })();
