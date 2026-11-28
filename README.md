@@ -1,6 +1,6 @@
 # Tikitaka
 
-Tikitaka is a clean, precise desktop metronome for macOS, built with Electron and the Web Audio API. Every sound is synthesized in real time and scheduled ahead on the audio clock, so the beat stays rock-solid even when the interface is busy. On top of the basic click it gives you per-beat accents, subdivisions, genre backing grooves and a set of practice tools: a practice timer, a tempo trainer and a gap trainer.
+Tikitaka is a clean, precise desktop metronome and drum editor for macOS, built with Electron and the Web Audio API. It has two tabs: **Metronome** and **Drum Editor**. Every sound is scheduled ahead on the audio clock, so the beat stays rock-solid even when the interface is busy. On top of the basic click it gives you per-beat accents, subdivisions, genre backing grooves and a set of practice tools: a practice timer, a tempo trainer and a gap trainer. The Drum Editor lets you write your own grooves and fills on a step grid with live drum notation, and your patterns can be played back as backing grooves in the Metronome.
 
 ![Tikitaka screenshot](docs/screenshot.png)
 
@@ -22,19 +22,48 @@ Open the DMG and drag **Tikitaka** into **Applications**.
 
 ## Features
 
+### Metronome
+
 - **Tempo**: 30–300 BPM, slider, −10 / −5 / −1 / +1 / +5 / +10 step buttons, click the BPM number to type a value, tap tempo
 - **Tempo marking**: shows the classical name for the current tempo (Largo, Adagio, Allegro, Presto…)
 - **Beats**: 1–8 beats per bar; click a beat to cycle it through accent → normal → ghost → mute
 - **Subdivision**: quarter notes, eighths, triplets, sixteenths
 - **Views**: Bars or Numbers
-- **Sound styles**: Classic Click, Woodblock, Drum Kit (all synthesized with Web Audio, no sample files)
+- **Sound styles**: Classic Click, Woodblock, Drum Kit
 - **Volume** control
 - **Practice Timer**: 1 / 3 / 5 / 10 minutes, stops automatically
-- **Backing Groove**: original synthesized drum patterns in 12 genres (Rock, Pop, Blues, Jazz, Bossa Nova, Forró, Reggae, Latin, Hip Hop / RnB, Gospel & Tribal, 6/8 Grooves), with previous / next to switch patterns
+- **Backing Groove**: original drum patterns in 12 genres (Rock, Pop, Blues, Jazz, Bossa Nova, Forró, Reggae, Latin, Hip Hop / RnB, Gospel & Tribal, 6/8 Grooves), with previous / next to switch patterns, plus your own patterns from the Drum Editor under **My Patterns**
 - **Tempo Trainer**: start BPM, target BPM, step size, and how many bars before each step
 - **Gap Trainer**: play N bars, mute N bars, to check your inner time
-- **Keyboard shortcuts**: Space start/stop, ← / → ±1 BPM, ↑ / ↓ ±5 BPM, T tap tempo
-- Settings are saved automatically
+
+### Drum Editor
+
+![Drum Editor](docs/drum-editor.png)
+
+- **Step grid** with 11 drums (crash, ride, hi-hat, open hi-hat, high / mid / floor tom, snare, cross stick, kick, hi-hat pedal) and a sticking row (R / L)
+- Click to add a note, Shift-click for an accent, Option-click for a ghost note, drag to paint
+- 1–16 beats per bar; 8th, triplet, 16th or sextuplet division; add, duplicate, clear and delete bars
+- **Notation** above the grid: percussion staff with hands and feet as two voices, accents, ghost notes, open hi-hat, sticking and triplets; it follows the playhead, and notation and grid scroll together
+- **Arrange bars** window: every bar shown as notation; drag to reorder, move earlier / later, duplicate or delete
+- Play once or loop, optional metronome click, live playhead, undo / redo
+- **Pattern library**: create, duplicate, rename and delete patterns; saved patterns also appear under **My Patterns** in Backing Groove
+
+### Sounds
+
+- The clicks (Classic Click, Woodblock) are synthesized in real time.
+- The drums are synthesized by default. If you put your own recorded samples in `src/sounds/`, the app plays them instead: one Opus file per drum, named `tk-kick.ogg`, `tk-snare.ogg`, `tk-cross.ogg`, `tk-tom1.ogg`, `tk-tom2.ogg`, `tk-tom3.ogg`, `tk-hihat.ogg`, `tk-openhat.ogg`, `tk-pedal.ogg`, `tk-crash.ogg`, `tk-ride.ogg`. Any drum without a file falls back to the synthesized sound. Ghost / normal / accent are gain levels of the same file.
+- `scripts/make-drum-sounds.js` builds these files from a folder of `<key>.mp3` / `<key>.wav` files (e.g. `kick.wav`, `hihat.mp3`): it trims leading silence, adds a short fade-out, peak-normalizes to -6 dBFS and encodes to Opus. It needs `ffmpeg`.
+
+  ```bash
+  node scripts/make-drum-sounds.js "/path/to/your/samples"
+  ```
+
+### Keyboard shortcuts
+
+- **Metronome**: Space start / stop, ← / → ±1 BPM, ↑ / ↓ ±5 BPM, T tap tempo, E or ⌘2 Drum Editor
+- **Drum Editor**: Space play / stop, ⌘Z / ⇧⌘Z undo / redo, Esc close a window, ⌘1 back to Metronome
+
+Settings and patterns are saved automatically.
 
 ## How it works
 
@@ -70,13 +99,20 @@ preload.js       Preload script
 src/index.html   UI markup
 src/styles.css   Styles
 src/app.js       UI logic, settings, practice tools
-src/audio.js     Audio engine: lookahead scheduler and synthesized sounds
+src/audio.js     Audio engine: lookahead scheduler, synthesized clicks, drum sample playback
 src/grooves.js   Backing groove patterns
+src/patterns.js  Drum kit definition and saved user patterns
+src/editor.js    Drum Editor (grid, playback, bar arranger)
+src/notation.js  Drum notation rendering
+src/sounds/      Optional drum samples (not included; see Sounds)
+scripts/         make-drum-sounds.js: builds src/sounds/ from a folder of <key>.mp3 / .wav files
+src/vendor/      VexFlow (music notation library)
 src/fonts/       Archivo font files
 build/           App icon (SVG source, PNG, ICNS)
-docs/            Screenshot
+docs/            Screenshots
 ```
 
 ## Credits
 
 The [Archivo](https://github.com/Omnibus-Type/Archivo) font is used under the SIL Open Font License; see `src/fonts/LICENSE`.
+Drum notation is drawn with [VexFlow](https://github.com/0xfe/vexflow) 4.2.5 (MIT License); see `src/vendor/VEXFLOW-LICENSE`.

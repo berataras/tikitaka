@@ -8,6 +8,10 @@
 </head>
 <body>
   <div class="drag-bar"></div>
+  <nav class="app-tabs" id="appTabs">
+    <button data-tab="metronome" class="active">Metronome</button>
+    <button data-tab="editor">Drum Editor</button>
+  </nav>
   <div class="layout">
     <main class="stage">
       <div class="view-toggle" id="viewToggle">
@@ -117,8 +121,98 @@
     </aside>
   </div>
 
+  <section class="editor" id="editor" hidden>
+    <aside class="pe-side">
+      <h2>Patterns</h2>
+      <div class="pe-list" id="peList"></div>
+      <div class="pe-side-actions">
+        <button id="peNew">+ New</button>
+        <button id="peDup">Duplicate</button>
+      </div>
+    </aside>
+
+    <div class="pe-main">
+      <header class="pe-head">
+        <input id="peName" class="pe-name" spellcheck="false" maxlength="60" />
+        <div class="pe-actions">
+          <button id="peArrange" class="accent" title="Reorder, duplicate and delete bars">Arrange bars</button>
+          <button id="peUndo" title="Undo (⌘Z)">Undo</button>
+          <button id="peRedo" title="Redo (⇧⌘Z)">Redo</button>
+          <button id="peClearAll">Clear</button>
+          <button id="peDelete" class="danger">Delete</button>
+        </div>
+      </header>
+
+      <div class="pe-transport">
+        <button id="pePlay" class="pe-play" aria-label="Play / Stop">
+          <svg class="i-play" viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z"/></svg>
+          <svg class="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
+        </button>
+        <div class="pe-field">
+          <label>Tempo</label>
+          <div class="pe-bpm">
+            <button id="peBpmDown">−</button>
+            <input id="peBpm" type="number" min="30" max="300" />
+            <button id="peBpmUp">+</button>
+          </div>
+        </div>
+        <div class="pe-field">
+          <label>Beats per bar</label>
+          <select id="peBeats"></select>
+        </div>
+        <div class="pe-field">
+          <label>Division</label>
+          <div class="pills small" id="peDiv"></div>
+        </div>
+        <div class="pe-field">
+          <label>Playback</label>
+          <div class="pills small">
+            <button id="peLoop">Loop</button>
+            <button id="peClick">Click</button>
+          </div>
+        </div>
+        <div class="pe-field">
+          <label>View</label>
+          <div class="pills small"><button id="peNotationBtn">Notation</button></div>
+        </div>
+      </div>
+
+      <div class="pe-scroll" id="peScroll">
+        <div class="pe-notation" id="peNotation"></div>
+
+        <div class="pe-grid-wrap" id="peGridWrap">
+          <div class="pe-grid" id="peGrid"></div>
+        </div>
+
+        <p class="pe-legend">
+          <span><i class="lv-x"></i>Click to add a note</span>
+          <span><i class="lv-X"></i>Shift-click for an accent</span>
+          <span><i class="lv-g"></i>Option-click for a ghost note</span>
+          <span>Drag to paint · Space play/stop · ⌘Z undo</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="pe-modal" id="peArrModal" hidden>
+      <div class="pe-modal-box" role="dialog" aria-label="Arrange bars">
+        <header class="pe-modal-head">
+          <div>
+            <h2>Arrange bars</h2>
+            <p class="hint">Drag a bar to move it, or use the arrows. Changes apply right away and can be undone with ⌘Z.</p>
+          </div>
+          <button id="peArrDone" class="open-btn">Done</button>
+        </header>
+        <div class="pe-arr-list" id="peArrList"></div>
+      </div>
+    </div>
+  </section>
+
   <script src="grooves.js"></script>
+  <script src="patterns.js"></script>
+  <script src="vendor/vexflow-bravura.js"></script>
+  <script src="notation.js"></script>
   <script src="audio.js"></script>
   <script src="app.js"></script>
+  <script src="editor.js"></script>
 </body>
 </html>

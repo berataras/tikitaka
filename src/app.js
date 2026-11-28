@@ -99,19 +99,21 @@ function setView(v) {
 document.querySelectorAll('#viewToggle button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.v)));
 
 // ---- Ritim eşliği ----
-const genreList = () => GROOVES.filter((g) => state.genre === 'All' || g.genre === state.genre);
+// Hazır desenler + kullanıcının Pattern Editor'da yazdıkları
+const allGrooves = () => [...GROOVES, ...PatternStore.list().map((p) => PatternStore.toGroove(p))];
+const genreList = () => allGrooves().filter((g) => state.genre === 'All' || g.genre === state.genre);
 function updateGroove() {
   const list = genreList();
   if (state.grooveIdx >= list.length) state.grooveIdx = 0;
   const g = list[state.grooveIdx];
-  $('#gName').textContent = g ? `${g.name} · ${g.genre}` : '–';
+  $('#gName').textContent = g ? `${g.name} · ${g.genre}` : state.genre === 'My Patterns' ? 'No patterns yet' : '–';
   const on = $('#grooveOn').checked;
   $('#grooveBox').classList.toggle('off', !on);
   engine.setGroove(on ? g : null);
   save();
 }
 const chips = $('#genreChips');
-GENRES.forEach((name) => {
+[...GENRES, 'My Patterns'].forEach((name) => {
   const b = document.createElement('button'); b.dataset.v = name; b.textContent = name;
   b.addEventListener('click', () => {
     state.genre = name; state.grooveIdx = 0; markSeg('#genreChips', name);
@@ -120,8 +122,8 @@ GENRES.forEach((name) => {
   chips.appendChild(b);
 });
 $('#grooveOn').addEventListener('change', updateGroove);
-$('#gPrev').addEventListener('click', () => { const n = genreList().length; state.grooveIdx = (state.grooveIdx - 1 + n) % n; updateGroove(); });
-$('#gNext').addEventListener('click', () => { state.grooveIdx = (state.grooveIdx + 1) % genreList().length; updateGroove(); });
+$('#gPrev').addEventListener('click', () => { const n = genreList().length; if (!n) return; state.grooveIdx = (state.grooveIdx - 1 + n) % n; updateGroove(); });
+$('#gNext').addEventListener('click', () => { const n = genreList().length; if (!n) return; state.grooveIdx = (state.grooveIdx + 1) % n; updateGroove(); });
 
 // ---- Segment butonları ----
 function markSeg(sel, v) {
@@ -168,8 +170,9 @@ function armTimer() {
 
 // ---- Antrenörler (ölçü başında zamanlama döngüsünden çağrılır) ----
 const num = (id) => +$(id).value || 0;
+const editorOpen = () => window.PatternEditor && PatternEditor.isOpen();
 engine.onBar = (bar) => {
-  if ($('#ttOn').checked) {
+  if ($('#ttOn').checked && !editorOpen()) {
     const start = num('#ttStart'), end = num('#ttEnd'), step = Math.max(1, num('#ttStep')), every = Math.max(1, num('#ttBars'));
     const dir = end >= start ? 1 : -1;
     let v = start + dir * step * Math.floor(bar / every);
@@ -178,7 +181,7 @@ engine.onBar = (bar) => {
   }
 };
 engine.isBarMuted = (bar) => {
-  if (!$('#gapOn').checked) return false;
+  if (!$('#gapOn').checked || editorOpen()) return false;
   const p = Math.max(1, num('#gapPlay')), m = Math.max(1, num('#gapMute'));
   return bar % (p + m) >= p;
 };
@@ -222,6 +225,7 @@ $('#playBtn').addEventListener('click', toggle);
 
 // ---- Klavye ----
 document.addEventListener('keydown', (e) => {
+  if (editorOpen()) return; // editör kendi kısayollarını yönetir
   if (e.target.tagName === 'INPUT' && e.target.type === 'number') return;
   if (e.code === 'Space') { e.preventDefault(); toggle(); }
   else if (e.key === 'ArrowRight') setBpm(state.bpm + 1);
@@ -229,6 +233,7 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'ArrowUp') { e.preventDefault(); setBpm(state.bpm + 5); }
   else if (e.key === 'ArrowDown') { e.preventDefault(); setBpm(state.bpm - 5); }
   else if (e.key.toLowerCase() === 't') tap();
+  else if (e.key.toLowerCase() === 'e' || ((e.metaKey || e.ctrlKey) && e.key === '2')) { e.preventDefault(); PatternEditor.open(); }
 });
 // Butonlar odakta kalınca Space onları tetiklemesin
 document.querySelectorAll('button').forEach((b) => b.addEventListener('keydown', (e) => { if (e.code === 'Space') e.preventDefault(); }));
