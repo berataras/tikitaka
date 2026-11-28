@@ -36,7 +36,7 @@ Skills that only make sense for this project live in this repository at `docs/sk
 - Code style: no comments in the source (they were removed on purpose in 1.0.0), small object-literal modules or factory functions, English identifiers.
 - Every user-facing text in the window goes through `I18n.t` / `data-i18n` (`src/i18n.js`) and needs both an `en` and a `tr` entry. English is the default. MCP tools, their errors and pattern data stay English.
 - Agent integration decisions and the MCP tool contract are in `docs/agent-integration.md`. Keep that file and the map in step when tools, transport or supported agents change.
-- Releases: bump `version` in `package.json`, run `npm run dist`, publish both DMGs (`arm64`, `x64`) as a GitHub release `v<version>` on `berataras/tikitaka`. Commit, push, tag and publish only after the user asks.
+- Releases: bump `version` in `package.json`, run `APPLE_KEYCHAIN_PROFILE=tikitaka npm run dist` (signed and notarized, see the app shell card), publish both DMGs (`arm64`, `x64`) as a GitHub release `v<version>` on `berataras/tikitaka`. Commit, push, tag and publish only after the user asks.
 - There is no automated test suite or linter. Verification commands and release steps are in the [app shell card](docs/map/app-shell/index.md).
 
 As the project grows, add only lasting, project-specific working rules here. Keep architecture and feature descriptions under `docs/map/`.

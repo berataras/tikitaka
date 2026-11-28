@@ -13,13 +13,6 @@ Get the latest version from the **[Releases page](https://github.com/berataras/t
 
 Open the DMG and drag **Tikitaka** into **Applications**.
 
-> **First launch:** the app is not signed with an Apple Developer ID or notarized, so macOS may block it.
-> Right-click the app in Finder → **Open** → **Open**. If macOS says the app is "damaged", run:
->
-> ```bash
-> xattr -cr /Applications/Tikitaka.app
-> ```
-
 ## Features
 
 ### Metronome
@@ -105,8 +98,9 @@ npm start
 npm run dist
 ```
 
-The output goes to `dist/` (Apple Silicon and Intel). The app is not signed, so on first launch
-right-click the app in Finder and choose **Open**.
+The output goes to `dist/` (Apple Silicon and Intel). Official releases are signed with a Developer ID and notarized
+(`APPLE_KEYCHAIN_PROFILE=<notarytool profile> npm run dist`); a local build without a Developer ID certificate is not,
+so on first launch right-click the app in Finder and choose **Open**.
 
 ## Project structure
 
