@@ -38,7 +38,7 @@ window.PatternEditor = (() => {
 
   function changed() {
     scheduleNotation();
-    PatternStore.persist();
+    PatternStore.persist(cur);
     if (playing) engine.groove = PatternStore.toGroove(cur, { loop, click: clickOn });
   }
 
@@ -133,12 +133,12 @@ window.PatternEditor = (() => {
   }
 
   beatsSel.addEventListener('change', () => setBeats(+beatsSel.value));
-  q('#peName').addEventListener('input', (e) => { cur.name = e.target.value || 'Untitled pattern'; PatternStore.persist(); renderList(); });
+  q('#peName').addEventListener('input', (e) => { cur.name = e.target.value || 'Untitled pattern'; PatternStore.persist(cur); renderList(); });
   q('#peName').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
   const bpmIn = q('#peBpm');
   function setPatternBpm(v) {
     setBpm(v); cur.bpm = state.bpm; bpmIn.value = state.bpm;
-    PatternStore.persist(); renderList();
+    PatternStore.persist(cur); renderList();
   }
   bpmIn.addEventListener('change', () => setPatternBpm(parseInt(bpmIn.value, 10) || cur.bpm));
   bpmIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') bpmIn.blur(); });
@@ -411,7 +411,7 @@ window.PatternEditor = (() => {
   q('#peDup').addEventListener('click', () => {
     const p = PatternStore.create(cur.bpm);
     Object.assign(p, JSON.parse(JSON.stringify({ name: cur.name + ' copy', beats: cur.beats, spb: cur.spb, bars: cur.bars })));
-    PatternStore.persist();
+    PatternStore.persist(p);
     select(p);
   });
   const delBtn = q('#peDelete');
@@ -463,6 +463,16 @@ window.PatternEditor = (() => {
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
     else if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+  });
+
+  PatternStore.onChange(() => {
+    if (!isOpen) return;
+    const next = cur && PatternStore.get(cur.id);
+    if (!next) { select(PatternStore.get(PatternStore.activeId) || PatternStore.list()[0] || PatternStore.create(state.bpm)); return; }
+    cur = next;
+    renderList(); renderControls(); renderGrid(); scheduleNotation();
+    if (arrOpen) renderArrange();
+    if (playing) engine.groove = PatternStore.toGroove(cur, { loop, click: clickOn });
   });
 
   return { open, close, isOpen: () => isOpen };

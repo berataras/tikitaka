@@ -1,5 +1,8 @@
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
+const { createLocalRepository } = require('./main/patterns/local-repository');
+const { createPatternService } = require('./main/patterns/pattern-service');
+const { registerPatternIpc } = require('./main/patterns/ipc');
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -20,7 +23,10 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'src', 'index.html'));
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  const patterns = createPatternService(createLocalRepository(app.getPath('userData')));
+  await patterns.init();
+  registerPatternIpc(patterns);
   if (process.platform === 'darwin' && app.dock) app.dock.setIcon(path.join(__dirname, 'build', 'icon.png'));
   createWindow();
   app.on('activate', () => {

@@ -15,7 +15,7 @@
   "build": {
     "appId": "com.berat.tikitaka",
     "productName": "Tikitaka",
-    "files": ["main.js", "preload.js", "src/**/*", "build/icon.png"],
+    "files": ["main.js", "preload.js", "main/**/*", "src/**/*", "build/icon.png"],
     "mac": {
       "category": "public.app-category.music",
       "icon": "build/icon.icns",

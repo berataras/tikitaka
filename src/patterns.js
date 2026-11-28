@@ -1,75 +1,69 @@
-window.INSTRUMENTS = [
-  { key: 'crash', name: 'Crash' },
-  { key: 'ride', name: 'Ride' },
-  { key: 'hihat', name: 'Hi-Hat' },
-  { key: 'openhat', name: 'Open Hi-Hat' },
-  { key: 'tom1', name: 'High Tom' },
-  { key: 'tom2', name: 'Mid Tom' },
-  { key: 'tom3', name: 'Floor Tom' },
-  { key: 'snare', name: 'Snare' },
-  { key: 'cross', name: 'Cross Stick' },
-  { key: 'kick', name: 'Kick' },
-  { key: 'pedal', name: 'Hi-Hat Pedal' },
-];
-window.DIVISIONS = [
-  { spb: 2, name: '8th' },
-  { spb: 3, name: 'Triplet' },
-  { spb: 4, name: '16th' },
-  { spb: 6, name: 'Sextuplet' },
-];
+window.INSTRUMENTS = PatternCore.INSTRUMENTS;
+window.DIVISIONS = PatternCore.DIVISIONS;
 
 window.PatternStore = (() => {
-  const KEY = 'tikitaka-patterns';
-  const dots = (n) => '.'.repeat(n);
-  const fit = (str, n) => (str || '').slice(0, n).padEnd(n, '.');
+  const LEGACY_KEY = 'tikitaka-patterns';
+  const ACTIVE_KEY = 'tikitaka-active-pattern';
+  const api = window.tikitaka.patterns;
+  const listeners = new Set();
 
-  function fixBar(bar, n) {
-    const tracks = {};
-    INSTRUMENTS.forEach(({ key }) => { tracks[key] = fit(bar && bar.tracks && bar.tracks[key], n); });
-    return { tracks, sticking: fit(bar && bar.sticking, n) };
+  const readJson = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const writeActive = (id) => { try { localStorage.setItem(ACTIVE_KEY, JSON.stringify(id || null)); } catch {} };
+
+  let items;
+  let active = readJson(ACTIVE_KEY);
+  const loaded = api.load();
+  if (loaded.exists) {
+    items = loaded.items;
+  } else {
+    const legacy = readJson(LEGACY_KEY) || {};
+    const result = api.importLegacy(legacy.items || []);
+    if (result.error) console.error('pattern migration', result.error);
+    items = result.items;
+    if (!active && legacy.active) { active = legacy.active; writeActive(active); }
   }
-  function fixPattern(p) {
-    p.beats = Math.max(1, Math.min(16, p.beats || 4));
-    p.spb = DIVISIONS.some((d) => d.spb === p.spb) ? p.spb : 4;
-    p.bpm = Math.max(30, Math.min(300, p.bpm || 100));
-    p.name = p.name || 'Untitled pattern';
-    const n = p.beats * p.spb;
-    p.bars = (p.bars && p.bars.length ? p.bars : [{}]).map((b) => fixBar(b, n));
-    return p;
+
+  function persist(p) {
+    api.save(p)
+      .then((saved) => {
+        const local = items.find((x) => x.id === saved.id);
+        if (local) local.revision = saved.revision;
+      })
+      .catch((err) => console.error('pattern save', err));
   }
-
-  let data = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-  data.items = (data.items || []).map(fixPattern);
-
-  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {} };
-
-  function emptyBar(p) { return fixBar(null, p.beats * p.spb); }
 
   function create(bpm) {
-    const p = fixPattern({ id: 'p' + Date.now().toString(36), name: 'Untitled pattern', bpm, beats: 4, spb: 4, bars: [{
-      tracks: { hihat: 'x.x.x.x.x.x.x.x.', snare: '....x.......x...', kick: 'x.......x.......' },
-    }] });
-    data.items.push(p); data.active = p.id; persist();
+    const p = PatternCore.starterPattern(bpm);
+    items.push(p);
+    active = p.id; writeActive(active);
+    persist(p);
     return p;
   }
 
-  function toGroove(p, opts = {}) {
-    const tracks = {};
-    INSTRUMENTS.forEach(({ key }) => { tracks[key] = p.bars.map((b) => b.tracks[key]).join(''); });
-    return { genre: 'My Patterns', name: p.name, id: p.id, spb: p.spb, beats: p.beats,
-      len: p.bars.length * p.beats * p.spb, tracks, click: !!opts.click, loop: opts.loop !== false };
+  function remove(id) {
+    items = items.filter((p) => p.id !== id);
+    if (active === id) { active = items[0] && items[0].id; writeActive(active); }
+    api.remove(id).catch((err) => console.error('pattern remove', err));
   }
 
+  api.onChange((next) => {
+    items = next;
+    listeners.forEach((fn) => fn());
+  });
+
   return {
-    list: () => data.items,
-    get: (id) => data.items.find((p) => p.id === id),
-    get activeId() { return data.active; },
-    set activeId(id) { data.active = id; persist(); },
-    create, persist, fixPattern, emptyBar, toGroove, dots, fit,
-    remove(id) {
-      data.items = data.items.filter((p) => p.id !== id);
-      if (data.active === id) data.active = data.items[0] && data.items[0].id;
-      persist();
-    },
+    list: () => items,
+    get: (id) => items.find((p) => p.id === id),
+    get activeId() { return active; },
+    set activeId(id) { active = id; writeActive(id); },
+    onChange: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
+    create,
+    persist,
+    remove,
+    fixPattern: PatternCore.fixPattern,
+    emptyBar: PatternCore.emptyBar,
+    toGroove: PatternCore.toGroove,
+    dots: PatternCore.dots,
+    fit: PatternCore.fit,
   };
 })();
