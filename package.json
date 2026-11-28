@@ -1,7 +1,7 @@
 {
   "name": "tikitaka",
   "productName": "Tikitaka",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Tikitaka: Electron ile masaüstü metronom",
   "main": "main.js",
   "scripts": {
