@@ -43,7 +43,10 @@ Open the DMG and drag **Tikitaka** into **Applications**.
 - **Step grid** with 11 drums (crash, ride, hi-hat, open hi-hat, high / mid / floor tom, snare, cross stick, kick, hi-hat pedal) and a sticking row (R / L)
 - Click to add a note, Shift-click for an accent, Option-click for a ghost note, drag to paint
 - 1–16 beats per bar; 8th, triplet, 16th or sextuplet division; add, duplicate, clear and delete bars
-- **Notation** above the grid: percussion staff with hands and feet as two voices, accents, ghost notes, open hi-hat, sticking and triplets; it follows the playhead, and notation and grid scroll together
+- **Notation** above the grid: percussion staff with hands and feet as two voices, accents, ghost notes, open hi-hat, sticking and triplets. Played notes light up, and an optional **Cursor** line shows exactly where playback is
+- Click any note in the notation to stop and set the start point; Play continues from there
+- **Expand** the notation (icon at its top right, Esc to go back) to hide the grid and read the whole pattern
+- Hide the pattern sidebar with the panel icon for more room; scrolling stays where you put it while playing
 - **Arrange bars** window: every bar shown as notation; drag to reorder, move earlier / later, duplicate or delete
 - Play once or loop, optional metronome click, live playhead, undo / redo
 - **Pattern library**: create, duplicate, rename and delete patterns; saved patterns also appear under **My Patterns** in Backing Groove
@@ -60,17 +63,22 @@ Open the DMG and drag **Tikitaka** into **Applications**.
 
 ### Keyboard shortcuts
 
-- **Metronome**: Space start / stop, ← / → ±1 BPM, ↑ / ↓ ±5 BPM, T tap tempo, E or ⌘2 Drum Editor
-- **Drum Editor**: Space play / stop, ⌘Z / ⇧⌘Z undo / redo, Esc close a window, ⌘1 back to Metronome
+- **Tabs**: ⌘1 Metronome, ⌘2 Drum Editor, ⌘3 Settings
+- **Metronome**: Space start / stop, ← / → ±1 BPM, ↑ / ↓ ±5 BPM, T tap tempo, E Drum Editor
+- **Drum Editor**: Space play / stop, ⌘Z / ⇧⌘Z undo / redo, Esc close a window or leave expanded notation
 
 Settings and patterns are saved automatically.
+
+### Language
+
+Tikitaka opens in English. Pick **Türkçe** under **Settings → Language** to switch the interface to Turkish.
 
 ### Use Tikitaka from your AI agent
 
 Tikitaka includes an MCP server, so an AI agent can create, edit and play your drum patterns, e.g.
 *"Write the verse drum pattern of my favourite song in Tikitaka and play it."*
 
-Click **Agents** (top right) and press **Connect** next to your agent: Claude Desktop, Claude Code, Codex,
+Open the **Settings** tab and press **Connect** next to your agent: Claude Desktop, Claude Code, Codex,
 Cursor, VS Code or Gemini CLI. For other agents press **Copy config** and paste it into their MCP settings.
 Tikitaka must be open while the agent uses it. Details: [docs/agent-integration.md](docs/agent-integration.md).
 
@@ -116,12 +124,14 @@ src/audio.js     Audio engine: lookahead scheduler, synthesized clicks, drum sam
 src/grooves.js   Backing groove patterns
 src/pattern-core.js  Shared pattern rules and validation (UI + main process)
 src/patterns.js  Pattern store in the window, backed by the main-process service
-src/agents.js    Connect agents window
+src/agents.js    Agents list in the Settings tab
+src/views.js     Tab switching (Metronome, Drum Editor, Settings)
+src/i18n.js      English / Turkish texts
 src/editor.js    Drum Editor (grid, playback, bar arranger)
 src/notation.js  Drum notation rendering
 src/sounds/      Optional drum samples (not included; see Sounds)
 scripts/         make-drum-sounds.js: builds src/sounds/ from a folder of <key>.mp3 / .wav files
-src/vendor/      VexFlow (music notation library)
+src/vendor/      VexFlow (music notation library), Lucide icon license
 src/fonts/       Archivo font files
 build/           App icon (SVG source, PNG, ICNS)
 docs/            Screenshots, agent integration notes, project map (docs/map/index.md)

@@ -99,7 +99,7 @@ class MetronomeEngine {
     if (this.master) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.01);
   }
 
-  start() {
+  start(opts = {}) {
     this.ensureCtx();
     if (this.ctx.state === 'suspended') this.ctx.resume();
     this.running = true;
@@ -107,7 +107,7 @@ class MetronomeEngine {
     this.sub = 0;
     this.bar = 0;
     this.nextTime = this.ctx.currentTime + 0.06;
-    this.gNext = this.nextTime; this.gStep = 0; this.groovePending = false; this.grooveDone = false;
+    this.gNext = this.nextTime; this.gStep = opts.grooveStep || 0; this.groovePending = false; this.grooveDone = false;
     if (this.onBar) this.onBar(0);
     this.timer = setInterval(() => this.scheduler(), this.lookahead);
     this.scheduler();

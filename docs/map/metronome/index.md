@@ -41,7 +41,7 @@ The Metronome tab and the `MetronomeEngine` that every sound in the app goes thr
 Parent card: [Tikitaka](../index.md)
 
 ## Flow and contract
-1. `engine.start()` runs a lookahead scheduler: a timer wakes every 25 ms and schedules steps about 120 ms ahead on the `AudioContext` clock.
+1. `engine.start(opts)` runs a lookahead scheduler (`opts.grooveStep` lets the Drum Editor start mid-pattern): a timer wakes every 25 ms and schedules steps about 120 ms ahead on the `AudioContext` clock.
 2. Each step plays the click and, if a groove is set (`setGroove`), the groove's tracks.
 3. Drum hits use samples from `src/sounds/tk-<key>.ogg` (gain sets ghost / normal / accent); a missing sample falls back to synthesis.
 4. `onTick`, `onBar`, `onGrooveStep` and `onPatternEnd` feed the visual queues and trainers.

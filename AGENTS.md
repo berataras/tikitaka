@@ -33,7 +33,8 @@ Skills that only make sense for this project live in this repository at `docs/sk
 - The renderer runs with `contextIsolation: true` and `nodeIntegration: false`. It reaches the main process only through `window.tikitaka` from `preload.js` (IPC). Do not add Node access to the renderer.
 - Main-process code lives in `main/` (pattern service, MCP server and bridge, agent config writers, player). `src/pattern-core.js` is the one module shared by both sides; it works as a `<script>` global and as a CommonJS module.
 - Patterns are owned by the main process and stored in `<userData>/patterns.json`. The renderer must save through `PatternStore.persist(pattern)`, never by writing `localStorage` directly. Metronome settings and the selected pattern stay in `localStorage` (UI state only).
-- Code style: no comments in the source (they were removed on purpose in 1.0.0), small object-literal modules or factory functions, English identifiers and user-facing text.
+- Code style: no comments in the source (they were removed on purpose in 1.0.0), small object-literal modules or factory functions, English identifiers.
+- Every user-facing text in the window goes through `I18n.t` / `data-i18n` (`src/i18n.js`) and needs both an `en` and a `tr` entry. English is the default. MCP tools, their errors and pattern data stay English.
 - Agent integration decisions and the MCP tool contract are in `docs/agent-integration.md`. Keep that file and the map in step when tools, transport or supported agents change.
 - Releases: bump `version` in `package.json`, run `npm run dist`, publish both DMGs (`arm64`, `x64`) as a GitHub release `v<version>` on `berataras/tikitaka`. Commit, push, tag and publish only after the user asks.
 - There is no automated test suite or linter. Verification commands and release steps are in the [app shell card](docs/map/app-shell/index.md).

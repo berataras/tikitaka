@@ -22,9 +22,9 @@ function registerAgentIpc() {
 
   async function describe(client) {
     try {
-      return { id: client.id, name: client.name, file: displayPath(client.file), applyHint: client.applyHint, status: await client.status(currentEntry()) };
+      return { id: client.id, name: client.name, file: displayPath(client.file), status: await client.status(currentEntry()) };
     } catch (err) {
-      return { id: client.id, name: client.name, file: displayPath(client.file), status: 'error', error: err.message };
+      return { id: client.id, name: client.name, file: displayPath(client.file), status: 'error', error: err.code || err.message };
     }
   }
 

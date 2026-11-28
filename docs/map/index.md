@@ -20,7 +20,8 @@ Grouping: capability. Reason: one Electron app whose code splits by what it does
 | Metronome | Metronome UI, practice tools, backing grooves and the shared audio engine; read for timing or sound work. | [Metronome](metronome/index.md) |
 | Drum Editor | Step grid, notation, bar arranger and pattern playback in the window; read for editor behaviour. | [Drum Editor](drum-editor/index.md) |
 | Patterns | Pattern rules, validation, storage in `patterns.json` and the renderer store; read for data or format changes. | [Patterns](patterns/index.md) |
-| Agent integration | MCP server, stdio bridge, Unix socket, play/stop, Connect agents screen; read for anything agents touch. | [Agent integration](agent-integration/index.md) |
+| Agent integration | MCP server, stdio bridge, Unix socket, play/stop, agent config writers; read for anything agents touch. | [Agent integration](agent-integration/index.md) |
+| Settings and language | Tab switching, the Settings tab and English / Turkish texts; read for tabs, settings or any UI text. | [Settings and language](settings/index.md) |
 
 ## Cross-area view
 ```mermaid
@@ -32,6 +33,8 @@ graph LR
   metronome -->|reads| patterns
   shell[App shell] -->|uses| patterns
   shell -->|uses| agents
+  settings[Settings and language] -->|calls| editor
+  settings -->|calls| agents
 ```
 
 ## Shared resources
@@ -40,5 +43,5 @@ graph LR
 - User-facing overview: `README.md`.
 
 ## Scope and open points
-- All five areas were reviewed against the code at 1.1.1. Feature cards exist only for agent integration, where the moving parts are separate.
+- All six areas were reviewed against the code on `feature/editor-polish` (after 1.1.1). Feature cards exist only for agent integration, where the moving parts are separate.
 - There is no automated test suite; `checks` fields list manual commands only.

@@ -4,9 +4,9 @@ id: feature.agent-integration.connect-agents
 kind: feature
 parent: area.agent-integration
 status: active
-summary: "Agents window that adds or removes the tikitaka MCP entry in each agent's user config."
+summary: "Agents section of the Settings tab that adds or removes the tikitaka MCP entry in each agent's user config."
 read_when:
-  - "Agents button, Connect / Disconnect / Reconnect"
+  - "Settings tab agents list, Connect / Disconnect / Reconnect"
   - "add support for another agent"
   - "config file paths or formats of Claude Desktop, Claude Code, Codex, Cursor, VS Code, Gemini CLI"
   - "Copy config"
@@ -19,6 +19,7 @@ entrypoints:
   - "main/agents/clients.js#tomlClient"
   - "main/agents/ipc.js#currentEntry"
   - "src/agents.js#AgentsPanel"
+  - "src/agents.js#refresh"
 sources:
   - "docs/agent-integration.md#Decisions"
 relations:
@@ -31,7 +32,7 @@ checks: []
 
 # Connect agents
 
-The **Agents** button (top right) opens a window listing six agents with their status and a Connect, Disconnect or Reconnect button, plus **Copy config** for any other MCP client.
+The Agents section of the **Settings** tab lists six agents with their status and a Connect, Disconnect or Reconnect button, plus **Copy config** for any other MCP client. Status texts, per-agent hints and error messages are translated in `src/agents.js` through `I18n`.
 
 Parent card: [Agent integration](index.md)
 

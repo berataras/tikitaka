@@ -55,7 +55,7 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
      so the agent can fix its own mistakes.
    - A `revision` field on each pattern prevents silent overwrites when the UI and an agent
      edit at the same time.
-6. **One-click setup: "Connect agents" screen in the app** (**Agents** button, top right).
+6. **One-click setup: Agents section of the Settings tab.** (Before 1.2 it was a separate **Agents** button.)
    - Supported: Claude Desktop, Claude Code, Codex, Cursor, VS Code, Gemini CLI. Only well-known agents;
      everything else uses the **Copy config** button (generic `mcpServers` JSON).
    - Adds or removes only the `tikitaka` entry in each agent's user config:
@@ -77,6 +77,7 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
    - Status per agent: connected, points to an old Tikitaka location (app moved → Reconnect),
      not connected, not found on this Mac (sorted last).
    - Code: `main/agents/clients.js` (readers / writers), `main/agents/ipc.js`, `src/agents.js`.
+   - User-facing texts (status, per-agent hints, errors) are translated in the renderer (`src/i18n.js`); the main process returns status values and error codes such as `invalid_json`.
    - `TIKITAKA_AGENT_HOME` replaces the home folder for all agent config paths (testing only).
 7. **Later, with a cloud backend: remote MCP.** A hosted MCP endpoint with OAuth next to the
    backend, reusing the same tool module with a different transport. Users then only add a URL,

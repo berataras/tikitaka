@@ -4,12 +4,14 @@ id: area.drum-editor
 kind: area
 parent: project
 status: active
-summary: "Drum Editor tab: step grid, live notation, bar arranger, undo/redo and pattern playback."
+summary: "Drum Editor tab: step grid, live notation with cursor and click-to-seek, expandable notation, bar arranger, undo/redo and playback."
 read_when:
-  - "grid cells, painting notes, sticking row"
-  - "drum notation rendering, VexFlow"
+  - "grid cells, painting notes, sticking row, Add bar"
+  - "drum notation rendering, VexFlow, step positions"
+  - "playback cursor, click a note to seek, start step"
+  - "expand notation, hide pattern sidebar, editor UI preferences"
+  - "scroll behaviour while playing"
   - "arrange bars window, add / clear / duplicate bars"
-  - "editor playback, playhead, scroll behaviour"
   - "agent play / stop arriving in the window"
 owns:
   - "src/editor.js"
@@ -19,6 +21,8 @@ entrypoints:
   - "src/editor.js#PatternEditor"
   - "src/editor.js#renderGrid"
   - "src/editor.js#scheduleNotation"
+  - "src/editor.js#moveCursor"
+  - "src/editor.js#seek"
   - "src/editor.js#startPlay"
   - "src/editor.js#playRemote"
   - "src/notation.js#DrumNotation"
@@ -30,8 +34,12 @@ relations:
     evidence: "src/editor.js#changed"
   - to: area.metronome
     type: uses
-    reason: "Playback runs the selected pattern as a groove on the shared audio engine."
+    reason: "Playback runs the selected pattern as a groove on the shared audio engine, optionally from a start step."
     evidence: "src/editor.js#startPlay"
+  - to: area.settings
+    type: uses
+    reason: "Tab switches and agent play requests go through the view switcher; every label comes from I18n."
+    evidence: "src/editor.js#playRemote"
 checks:
   - "npm start"
 ---
@@ -43,18 +51,19 @@ Edits one pattern at a time on a step grid with notation above it, and plays it 
 Parent card: [Tikitaka](../index.md)
 
 ## Flow and contract
-1. `open()` selects the active pattern; `select(p)` resets undo and renders list, controls and grid.
+1. `open()` (called by `Views.show('editor')`) selects the active pattern; `select(p)` resets undo and the start step.
 2. Pointer down/over paints cells (`apply`), pointer up calls `changed()` → `PatternStore.persist(cur)` and a notation re-render.
-3. `startPlay()` sets `engine.groove` from `PatternStore.toGroove(cur)` and draws the playhead from `onGrooveStep`.
-4. `PatternStore.onChange` (agent edit) swaps `cur` for the new copy and re-renders without stopping playback.
-5. `playRemote` / `stopRemote` handle `player:command` from the main process.
+3. `DrumNotation.render` returns one `{ x, top, bottom, line }` per global step; `moveCursor` places `#peCursor` from it, `stepAt` maps a click to the nearest step.
+4. `seek(step)` stops playback and sets `startStep`; `startPlay()` calls `engine.start({ grooveStep: startStep })`.
+5. `PatternStore.onChange` (agent edit) swaps `cur` for the new copy; `playRemote` / `stopRemote` handle `player:command`.
 
 ## Rules to keep
-- Notation re-render must keep the scroll position: `scheduleNotation` pins the notation height and restores `#peScroll.scrollTop` (fix shipped in 1.0.0).
+- Playback must never scroll `#peScroll` vertically. Only `revealBar` scrolls `#peGridWrap` horizontally, and only while playing or after a seek. `.pe-scroll` keeps `overflow-x: hidden`; notation width is computed from the padded content box.
+- UI preferences (`sideHidden`, `cursor`) live in `localStorage['tikitaka-editor-ui']`. Expanded notation (`.pe-main.notation-only`) is not saved and resets when the editor closes.
 - Undo / redo store JSON snapshots of `beats`, `spb`, `bars`; any new pattern field that the grid edits must be added to `snap()`.
-- `cur` is the store's own object; after an agent change it is replaced, so do not keep references to an old `cur` across `onChange`.
 
 ## Links
 - [Patterns](../patterns/index.md)
 - [Metronome](../metronome/index.md)
+- [Settings and language](../settings/index.md)
 - Agent play flow: [Agent creates and plays a pattern](../flows/agent-pattern-play.md)

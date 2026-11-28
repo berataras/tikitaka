@@ -34,6 +34,7 @@ window.PatternStore = (() => {
 
   function create(bpm) {
     const p = PatternCore.starterPattern(bpm);
+    p.name = I18n.t('editor.untitled');
     items.push(p);
     active = p.id; writeActive(active);
     persist(p);

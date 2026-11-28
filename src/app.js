@@ -100,21 +100,33 @@ function updateGroove() {
   const list = genreList();
   if (state.grooveIdx >= list.length) state.grooveIdx = 0;
   const g = list[state.grooveIdx];
-  $('#gName').textContent = g ? `${g.name} · ${g.genre}` : state.genre === 'My Patterns' ? 'No patterns yet' : '–';
+  renderGrooveName();
   const on = $('#grooveOn').checked;
   $('#grooveBox').classList.toggle('off', !on);
   engine.setGroove(on ? g : null);
   save();
 }
+function renderGrooveName() {
+  const g = genreList()[state.grooveIdx];
+  $('#gName').textContent = g ? `${g.name} · ${genreLabel(g.genre)}` : state.genre === 'My Patterns' ? I18n.t('groove.none') : '–';
+}
 const chips = $('#genreChips');
+const genreLabel = (name) => (name === 'All' ? I18n.t('groove.all') : name === 'My Patterns' ? I18n.t('groove.mine') : name);
 [...GENRES, 'My Patterns'].forEach((name) => {
-  const b = document.createElement('button'); b.dataset.v = name; b.textContent = name;
+  const b = document.createElement('button'); b.dataset.v = name; b.textContent = genreLabel(name);
   b.addEventListener('click', () => {
     state.genre = name; state.grooveIdx = 0; markSeg('#genreChips', name);
     $('#grooveOn').checked = true; updateGroove();
   });
   chips.appendChild(b);
 });
+function translateMetronome() {
+  document.querySelectorAll('#timerSeg button').forEach((b) => { b.textContent = I18n.t('metro.minutes', { n: b.dataset.v }); });
+  document.querySelectorAll('#genreChips button').forEach((b) => { b.textContent = genreLabel(b.dataset.v); });
+  renderGrooveName();
+}
+translateMetronome();
+I18n.onChange(translateMetronome);
 $('#grooveOn').addEventListener('change', updateGroove);
 $('#gPrev').addEventListener('click', () => { const n = genreList().length; if (!n) return; state.grooveIdx = (state.grooveIdx - 1 + n) % n; updateGroove(); });
 $('#gNext').addEventListener('click', () => { const n = genreList().length; if (!n) return; state.grooveIdx = (state.grooveIdx + 1) % n; updateGroove(); });
@@ -154,7 +166,7 @@ function armTimer() {
   timerEnd = performance.now() + state.timerMin * 60000;
   const tick = () => {
     const left = (timerEnd - performance.now()) / 1000;
-    if (left <= 0) { $('#timerReadout').textContent = 'Done!'; stop(); return; }
+    if (left <= 0) { $('#timerReadout').textContent = I18n.t('metro.timerDone'); stop(); return; }
     $('#timerReadout').textContent = fmt(left);
   };
   tick(); timerInt = setInterval(tick, 250);
@@ -190,7 +202,7 @@ function draw() {
         el.classList.toggle('on', i === cur.beat && !cur.muted);
         el.querySelectorAll('.subs i').forEach((d, j) => d.classList.toggle('on', i === cur.beat && j === cur.sub));
       });
-      $('#barNum').textContent = 'Bar ' + (cur.bar + 1) + (cur.muted ? ' · muted' : '');
+      $('#barNum').textContent = I18n.t('metro.barNum', { n: cur.bar + 1 }) + (cur.muted ? I18n.t('metro.muted') : '');
     }
   }
   requestAnimationFrame(draw);
@@ -213,7 +225,7 @@ const toggle = () => (engine.running ? stop() : start());
 $('#playBtn').addEventListener('click', toggle);
 
 document.addEventListener('keydown', (e) => {
-  if (editorOpen()) return;
+  if (Views.current() !== 'metronome') return;
   if (e.target.tagName === 'INPUT' && e.target.type === 'number') return;
   if (e.code === 'Space') { e.preventDefault(); toggle(); }
   else if (e.key === 'ArrowRight') setBpm(state.bpm + 1);
@@ -221,7 +233,7 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'ArrowUp') { e.preventDefault(); setBpm(state.bpm + 5); }
   else if (e.key === 'ArrowDown') { e.preventDefault(); setBpm(state.bpm - 5); }
   else if (e.key.toLowerCase() === 't') tap();
-  else if (e.key.toLowerCase() === 'e' || ((e.metaKey || e.ctrlKey) && e.key === '2')) { e.preventDefault(); PatternEditor.open(); }
+  else if (e.key.toLowerCase() === 'e' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); Views.show('editor'); }
 });
 document.querySelectorAll('button').forEach((b) => b.addEventListener('keydown', (e) => { if (e.code === 'Space') e.preventDefault(); }));
 

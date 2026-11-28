@@ -9,15 +9,15 @@
 <body>
   <div class="drag-bar"></div>
   <nav class="app-tabs" id="appTabs">
-    <button data-tab="metronome" class="active">Metronome</button>
-    <button data-tab="editor">Drum Editor</button>
+    <button data-tab="metronome" class="active" data-i18n="tabs.metronome">Metronome</button>
+    <button data-tab="editor" data-i18n="tabs.editor">Drum Editor</button>
+    <button data-tab="settings" data-i18n="tabs.settings">Settings</button>
   </nav>
-  <button class="agents-btn" id="agentsBtn" title="Connect AI agents">Agents</button>
   <div class="layout">
     <main class="stage">
       <div class="view-toggle" id="viewToggle">
-        <button data-v="bars" class="active">Bars</button>
-        <button data-v="numbers">Numbers</button>
+        <button data-v="bars" class="active" data-i18n="metro.bars">Bars</button>
+        <button data-v="numbers" data-i18n="metro.numbers">Numbers</button>
       </div>
 
       <div class="beat-panel" id="beatPanel">
@@ -34,12 +34,12 @@
         <button data-step="-10">-10</button>
         <button data-step="-5">-5</button>
         <button data-step="-1">-1</button>
-        <button id="tapBtn" class="tap">Tap</button>
+        <button id="tapBtn" class="tap" data-i18n="metro.tap">Tap</button>
         <button data-step="1">+1</button>
         <button data-step="5">+5</button>
         <button data-step="10">+10</button>
       </div>
-      <button id="playBtn" class="play" aria-label="Start / Stop">
+      <button id="playBtn" class="play" aria-label="Start / Stop" data-i18n-aria="metro.startStop">
         <span class="play-inner">
       <svg id="playIcon" viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z"/></svg>
       <svg id="stopIcon" viewBox="0 0 24 24" hidden><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
@@ -49,31 +49,31 @@
     </main>
 
     <aside class="settings">
-      <h2>Settings</h2>
+      <h2 data-i18n="metro.settings">Settings</h2>
 
-      <h3>Beats</h3>
+      <h3 data-i18n="metro.beats">Beats</h3>
       <div class="squares" id="beatsSeg"></div>
 
-      <h3>Subdivision</h3>
+      <h3 data-i18n="metro.subdivision">Subdivision</h3>
       <div class="squares" id="subSeg">
         <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button>
       </div>
 
-      <h3>Sound Style</h3>
+      <h3 data-i18n="metro.soundStyle">Sound Style</h3>
       <div class="pills" id="soundSeg">
-        <button data-v="click">Classic Click</button>
-        <button data-v="wood">Woodblock</button>
-        <button data-v="drums">Drum Kit</button>
+        <button data-v="click" data-i18n="metro.classicClick">Classic Click</button>
+        <button data-v="wood" data-i18n="metro.woodblock">Woodblock</button>
+        <button data-v="drums" data-i18n="metro.drumKit">Drum Kit</button>
       </div>
 
-      <h3>Volume</h3>
+      <h3 data-i18n="metro.volume">Volume</h3>
       <input type="range" id="volume" min="0" max="100" value="100" />
 
-      <h2 class="mt">Practice Tools</h2>
+      <h2 class="mt" data-i18n="metro.practiceTools">Practice Tools</h2>
 
       <div class="tool">
         <div class="toggle-row">
-          <h3>Practice Timer <span class="timer-readout" id="timerReadout"></span></h3>
+          <h3><span data-i18n="metro.practiceTimer">Practice Timer</span> <span class="timer-readout" id="timerReadout"></span></h3>
           <label class="switch"><input type="checkbox" id="timerOn" /><span></span></label>
         </div>
         <div class="pills" id="timerSeg">
@@ -83,40 +83,40 @@
 
       <div class="tool">
         <div class="toggle-row">
-          <h3>Backing Groove</h3>
+          <h3 data-i18n="metro.backingGroove">Backing Groove</h3>
           <label class="switch"><input type="checkbox" id="grooveOn" /><span></span></label>
         </div>
         <div id="grooveBox" class="groove-box">
           <div class="chips" id="genreChips"></div>
           <div class="player">
-            <button id="gPrev" aria-label="Previous">⏮</button>
+            <button id="gPrev" aria-label="Previous" data-i18n-aria="metro.previous">⏮</button>
             <span id="gName">–</span>
-            <button id="gNext" aria-label="Next">⏭</button>
+            <button id="gNext" aria-label="Next" data-i18n-aria="metro.next">⏭</button>
           </div>
         </div>
       </div>
 
       <div class="tool">
         <div class="toggle-row">
-          <h3>Tempo Trainer</h3>
+          <h3 data-i18n="metro.tempoTrainer">Tempo Trainer</h3>
           <label class="switch"><input type="checkbox" id="ttOn" /><span></span></label>
         </div>
         <div class="fields">
-          <label>Start<input type="number" id="ttStart" value="80" min="30" max="300" /></label>
-          <label>Target<input type="number" id="ttEnd" value="140" min="30" max="300" /></label>
-          <label>Step<input type="number" id="ttStep" value="5" min="1" max="50" /></label>
-          <label>Every N bars<input type="number" id="ttBars" value="4" min="1" max="64" /></label>
+          <label><span data-i18n="metro.start">Start</span><input type="number" id="ttStart" value="80" min="30" max="300" /></label>
+          <label><span data-i18n="metro.target">Target</span><input type="number" id="ttEnd" value="140" min="30" max="300" /></label>
+          <label><span data-i18n="metro.step">Step</span><input type="number" id="ttStep" value="5" min="1" max="50" /></label>
+          <label><span data-i18n="metro.everyBars">Every N bars</span><input type="number" id="ttBars" value="4" min="1" max="64" /></label>
         </div>
       </div>
 
       <div class="tool">
         <div class="toggle-row">
-          <h3>Gap Trainer</h3>
+          <h3 data-i18n="metro.gapTrainer">Gap Trainer</h3>
           <label class="switch"><input type="checkbox" id="gapOn" /><span></span></label>
         </div>
         <div class="fields">
-          <label>Play (bars)<input type="number" id="gapPlay" value="2" min="1" max="32" /></label>
-          <label>Mute (bars)<input type="number" id="gapMute" value="2" min="1" max="32" /></label>
+          <label><span data-i18n="metro.playBars">Play (bars)</span><input type="number" id="gapPlay" value="2" min="1" max="32" /></label>
+          <label><span data-i18n="metro.muteBars">Mute (bars)</span><input type="number" id="gapMute" value="2" min="1" max="32" /></label>
         </div>
       </div>
     </aside>
@@ -124,33 +124,37 @@
 
   <section class="editor" id="editor" hidden>
     <aside class="pe-side">
-      <h2>Patterns</h2>
+      <div class="pe-side-head">
+        <h2 data-i18n="editor.patterns">Patterns</h2>
+        <button class="icon-btn" id="peSideHide" title="Hide sidebar" data-i18n-title="editor.hideSidebar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg></button>
+      </div>
       <div class="pe-list" id="peList"></div>
       <div class="pe-side-actions">
-        <button id="peNew">+ New</button>
-        <button id="peDup">Duplicate</button>
+        <button id="peNew" data-i18n="editor.new">+ New</button>
+        <button id="peDup" data-i18n="editor.duplicate">Duplicate</button>
       </div>
     </aside>
 
     <div class="pe-main">
       <header class="pe-head">
+        <button class="icon-btn" id="peSideShow" title="Show sidebar" data-i18n-title="editor.showSidebar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg></button>
         <input id="peName" class="pe-name" spellcheck="false" maxlength="60" />
         <div class="pe-actions">
-          <button id="peArrange" class="accent" title="Reorder, duplicate and delete bars">Arrange bars</button>
-          <button id="peUndo" title="Undo (⌘Z)">Undo</button>
-          <button id="peRedo" title="Redo (⇧⌘Z)">Redo</button>
-          <button id="peClearAll">Clear</button>
-          <button id="peDelete" class="danger">Delete</button>
+          <button id="peArrange" class="accent" title="Reorder, duplicate and delete bars" data-i18n="editor.arrange" data-i18n-title="editor.arrangeTitle">Arrange bars</button>
+          <button id="peUndo" title="Undo (⌘Z)" data-i18n="editor.undo" data-i18n-title="editor.undoTitle">Undo</button>
+          <button id="peRedo" title="Redo (⇧⌘Z)" data-i18n="editor.redo" data-i18n-title="editor.redoTitle">Redo</button>
+          <button id="peClearAll" data-i18n="editor.clear">Clear</button>
+          <button id="peDelete" class="danger" data-i18n="editor.delete">Delete</button>
         </div>
       </header>
 
       <div class="pe-transport">
-        <button id="pePlay" class="pe-play" aria-label="Play / Stop">
+        <button id="pePlay" class="pe-play" aria-label="Play / Stop" data-i18n-aria="editor.playStop">
           <svg class="i-play" viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z"/></svg>
           <svg class="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
         </button>
         <div class="pe-field">
-          <label>Tempo</label>
+          <label data-i18n="editor.tempo">Tempo</label>
           <div class="pe-bpm">
             <button id="peBpmDown">−</button>
             <input id="peBpm" type="number" min="30" max="300" />
@@ -158,38 +162,42 @@
           </div>
         </div>
         <div class="pe-field">
-          <label>Beats per bar</label>
+          <label data-i18n="editor.beatsPerBar">Beats per bar</label>
           <select id="peBeats"></select>
         </div>
         <div class="pe-field">
-          <label>Division</label>
+          <label data-i18n="editor.division">Division</label>
           <div class="pills small" id="peDiv"></div>
         </div>
         <div class="pe-field">
-          <label>Playback</label>
+          <label data-i18n="editor.playback">Playback</label>
           <div class="pills small">
-            <button id="peLoop">Loop</button>
-            <button id="peClick">Click</button>
+            <button id="peLoop" data-i18n="editor.loop">Loop</button>
+            <button id="peClick" data-i18n="editor.click">Click</button>
           </div>
         </div>
         <div class="pe-field">
-          <label>View</label>
-          <div class="pills small"><button id="peNotationBtn">Notation</button></div>
+          <label data-i18n="editor.view">View</label>
+          <div class="pills small"><button id="peNotationBtn" data-i18n="editor.notation">Notation</button><button id="peCursorBtn" data-i18n="editor.cursor">Cursor</button></div>
         </div>
       </div>
 
       <div class="pe-scroll" id="peScroll">
-        <div class="pe-notation" id="peNotation"></div>
+        <div class="pe-notation-wrap" id="peNotationWrap">
+          <div class="pe-notation" id="peNotation"></div>
+          <div class="pe-cursor" id="peCursor" hidden></div>
+          <button class="icon-btn pe-expand" id="peExpand" title="Expand notation" data-i18n-title="editor.expand"><svg class="ico i-max" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg><svg class="ico i-min" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/></svg></button>
+        </div>
 
         <div class="pe-grid-wrap" id="peGridWrap">
           <div class="pe-grid" id="peGrid"></div>
         </div>
 
         <p class="pe-legend">
-          <span><i class="lv-x"></i>Click to add a note</span>
-          <span><i class="lv-X"></i>Shift-click for an accent</span>
-          <span><i class="lv-g"></i>Option-click for a ghost note</span>
-          <span>Drag to paint · Space play/stop · ⌘Z undo</span>
+          <span><i class="lv-x"></i><span data-i18n="editor.legendAdd">Click to add a note</span></span>
+          <span><i class="lv-X"></i><span data-i18n="editor.legendAccent">Shift-click for an accent</span></span>
+          <span><i class="lv-g"></i><span data-i18n="editor.legendGhost">Option-click for a ghost note</span></span>
+          <span data-i18n="editor.legendKeys">Drag to paint · Space play/stop · ⌘Z undo</span>
         </p>
       </div>
     </div>
@@ -198,33 +206,42 @@
       <div class="pe-modal-box" role="dialog" aria-label="Arrange bars">
         <header class="pe-modal-head">
           <div>
-            <h2>Arrange bars</h2>
-            <p class="hint">Drag a bar to move it, or use the arrows. Changes apply right away and can be undone with ⌘Z.</p>
+            <h2 data-i18n="editor.arrange">Arrange bars</h2>
+            <p class="hint" data-i18n="editor.arrangeHint">Drag a bar to move it, or use the arrows. Changes apply right away and can be undone with ⌘Z.</p>
           </div>
-          <button id="peArrDone" class="open-btn">Done</button>
+          <button id="peArrDone" class="open-btn" data-i18n="editor.done">Done</button>
         </header>
         <div class="pe-arr-list" id="peArrList"></div>
       </div>
     </div>
   </section>
 
-  <div class="pe-modal agents-modal" id="agentsModal" hidden>
-    <div class="pe-modal-box agents-box" role="dialog" aria-label="Connect agents">
-      <header class="pe-modal-head">
-        <div>
-          <h2>Connect agents</h2>
-          <p class="hint">Let your AI agent create, edit and play Tikitaka patterns. Tikitaka must be open while the agent uses it.</p>
-        </div>
-        <button id="agentsDone" class="open-btn">Done</button>
-      </header>
-      <div class="agents-list" id="agentsList"></div>
-      <footer class="agents-foot">
-        <span>Other agents (Windsurf, Zed…): paste this into their MCP settings.</span>
-        <button id="agentsCopy">Copy config</button>
-      </footer>
-    </div>
-  </div>
+  <section class="settings-view" id="settings" hidden>
+    <div class="settings-inner">
+      <h1 class="settings-title" data-i18n="settings.title">Settings</h1>
 
+      <div class="settings-card">
+        <h2 data-i18n="settings.language">Language</h2>
+        <p class="hint" data-i18n="settings.languageHint">Changing the language reloads the window. Your patterns are kept.</p>
+        <div class="pills" id="langSeg">
+          <button data-v="en">English</button>
+          <button data-v="tr">Türkçe</button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h2 data-i18n="settings.agents">Agents</h2>
+        <p class="hint" data-i18n="settings.agentsHint">Let your AI agent create, edit and play Tikitaka patterns. Tikitaka must be open while the agent uses it.</p>
+        <div class="agents-list" id="agentsList"></div>
+        <footer class="agents-foot">
+          <span data-i18n="settings.otherAgents">Other agents (Windsurf, Zed…): paste this into their MCP settings.</span>
+          <button id="agentsCopy" data-i18n="settings.copyConfig">Copy config</button>
+        </footer>
+      </div>
+    </div>
+  </section>
+
+  <script src="i18n.js"></script>
   <script src="grooves.js"></script>
   <script src="pattern-core.js"></script>
   <script src="patterns.js"></script>
@@ -234,5 +251,6 @@
   <script src="app.js"></script>
   <script src="editor.js"></script>
   <script src="agents.js"></script>
+  <script src="views.js"></script>
 </body>
 </html>

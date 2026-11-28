@@ -50,11 +50,13 @@ function parseJson(text) {
   try {
     return JSON.parse(text);
   } catch {
-    throw new Error('This config file is not plain JSON (it may contain comments). Use Copy config and add Tikitaka by hand.');
+    const err = new Error('This config file is not plain JSON (it may contain comments). Use Copy config and add Tikitaka by hand.');
+    err.code = 'invalid_json';
+    throw err;
   }
 }
 
-function baseClient({ id, name, file, detect, applyHint, read, write }) {
+function baseClient({ id, name, file, detect, read, write }) {
   async function installed() {
     for (const p of [file, ...detect]) if (await exists(p)) return true;
     return false;
@@ -77,7 +79,7 @@ function baseClient({ id, name, file, detect, applyHint, read, write }) {
     await writeText(file, write(text, null));
   }
 
-  return { id, name, file, applyHint, status, connect, disconnect };
+  return { id, name, file, status, connect, disconnect };
 }
 
 function jsonClient({ key = 'mcpServers', toConfig = (entry) => entry, ...opts }) {
@@ -147,28 +149,24 @@ function createClients() {
       name: 'Claude Desktop',
       file: inHome('Library', 'Application Support', 'Claude', 'claude_desktop_config.json'),
       detect: apps('Claude.app'),
-      applyHint: 'Quit and reopen Claude Desktop to load Tikitaka.',
     }),
     jsonClient({
       id: 'claude-code',
       name: 'Claude Code',
       file: inHome('.claude.json'),
       detect: [],
-      applyHint: 'Start a new Claude Code session to load Tikitaka.',
     }),
     tomlClient({
       id: 'codex',
       name: 'Codex',
       file: inHome('.codex', 'config.toml'),
       detect: [inHome('.codex')],
-      applyHint: 'Start a new Codex session to load Tikitaka.',
     }),
     jsonClient({
       id: 'cursor',
       name: 'Cursor',
       file: inHome('.cursor', 'mcp.json'),
       detect: [inHome('.cursor'), ...apps('Cursor.app')],
-      applyHint: 'Tikitaka shows up in Cursor Settings → MCP.',
     }),
     jsonClient({
       id: 'vscode',
@@ -177,14 +175,12 @@ function createClients() {
       detect: [inHome('Library', 'Application Support', 'Code', 'User'), ...apps('Visual Studio Code.app')],
       key: 'servers',
       toConfig: (entry) => ({ type: 'stdio', ...entry }),
-      applyHint: 'Start Tikitaka from the MCP: List Servers command in VS Code if it does not start by itself.',
     }),
     jsonClient({
       id: 'gemini-cli',
       name: 'Gemini CLI',
       file: inHome('.gemini', 'settings.json'),
       detect: testHome ? [] : ['/opt/homebrew/bin/gemini', '/usr/local/bin/gemini'],
-      applyHint: 'Start a new Gemini CLI session to load Tikitaka.',
     }),
   ];
 }

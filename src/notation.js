@@ -37,7 +37,7 @@ window.DrumNotation = (() => {
     const n = beats * spb;
     const hitAt = (s) => keys.filter((k) => bar.tracks[k][s] !== '.');
     const any = [...Array(n).keys()].some((s) => hitAt(s).length);
-    const notes = [], beams = [], tuplets = [], stick = [], marks = [];
+    const notes = [], beams = [], tuplets = [], stick = [], marks = [], anchors = [];
     for (let b = 0; b < beats; b++) {
       if (!any) {
         if (up && emptyBar && b === 0) notes.push(new StaveNote({ keys: ['d/5'], duration: 'wr', align_center: true }));
@@ -71,6 +71,7 @@ window.DrumNotation = (() => {
           marks.push({ note, step: barIdx * n + step });
           if (sticking && sticking[step] !== '.') stick.push({ note, text: sticking[step] });
         }
+        anchors.push({ note, step });
         if (dots) Dot.buildAndAttach([note], { all: true });
         beatNotes.push(note);
       });
@@ -83,12 +84,13 @@ window.DrumNotation = (() => {
     }
     const voice = new Voice({ num_beats: beats, beat_value: 4 }).setMode(Voice.Mode.SOFT);
     voice.addTickables(notes);
-    return { voice, beams, tuplets, stick, marks };
+    return { voice, beams, tuplets, stick, marks, anchors };
   }
 
   function render(el, p, opts = {}) {
     el.innerHTML = '';
-    const W = Math.max(300, el.clientWidth - 8);
+    const cs = getComputedStyle(el);
+    const W = Math.max(300, el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
     const n = p.beats * p.spb;
     const head = 78;
     const barW = (first) => Math.min(W - 10, Math.max(170, n * (p.spb >= 4 ? 24 : 34) + 30) + (first ? head : 0));
@@ -107,6 +109,7 @@ window.DrumNotation = (() => {
     const ctx = renderer.getContext();
     ctx.setFillStyle(INK); ctx.setStrokeStyle(INK);
 
+    const steps = [];
     lines.forEach((line, li) => {
       line.forEach(({ i, x: bx, w, first }) => {
         const bar = p.bars[i];
@@ -131,6 +134,22 @@ window.DrumNotation = (() => {
           const g = el.querySelector('#vf-' + note.getAttribute('id'));
           if (g) g.classList.add('s' + step);
         });
+        const xs = Array(n).fill(null);
+        [...hands.anchors, ...feet.anchors].forEach(({ note, step }) => {
+          const x = note.getAbsoluteX() + 5;
+          if (xs[step] === null || x < xs[step]) xs[step] = x;
+        });
+        const startX = stave.getNoteStartX(), endX = stave.getNoteEndX();
+        for (let s = 0; s < n; s++) {
+          if (xs[s] !== null) continue;
+          let a = s - 1; while (a >= 0 && xs[a] === null) a--;
+          let b = s + 1; while (b < n && xs[b] === null) b++;
+          const ax = a >= 0 ? xs[a] : startX + 4, bx2 = b < n ? xs[b] : endX;
+          const ai = a >= 0 ? a : -0.25, bi = b < n ? b : n;
+          xs[s] = ax + ((bx2 - ax) * (s - ai)) / (bi - ai);
+        }
+        const top = stave.getYForLine(0) - 34, bottom = stave.getYForLine(4) + 34;
+        xs.forEach((x, s) => { steps[i * n + s] = { x, top, bottom, line: li }; });
         const y = stave.getYForLine(0) - 46;
         hands.stick.forEach(({ note, text }) => {
           ctx.save(); ctx.setFont('Archivo', 11, 'bold'); ctx.setFillStyle('#5b4ba8');
@@ -139,6 +158,7 @@ window.DrumNotation = (() => {
         });
       });
     });
+    return steps;
   }
 
   return { render };

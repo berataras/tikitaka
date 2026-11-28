@@ -13,7 +13,11 @@ window.PatternEditor = (() => {
   const COUNT = { 2: ['', '&'], 3: ['', '&', 'a'], 4: ['', 'e', '&', 'a'], 6: ['', '·', '·', '&', '·', '·'] };
 
   const notationEl = q('#peNotation');
+  const notationWrap = q('#peNotationWrap');
+  const cursorEl = q('#peCursor');
+  const mainEl = q('.pe-main');
   let showNotation = true, notationQueued = false;
+  let noteSteps = [], cursorLine = -1, startStep = 0;
   function scheduleNotation() {
     if (notationQueued) return;
     notationQueued = true;
@@ -23,18 +27,88 @@ window.PatternEditor = (() => {
       const scrollEl = q('#peScroll');
       const top = scrollEl.scrollTop;
       notationEl.style.minHeight = notationEl.offsetHeight + 'px';
-      try { DrumNotation.render(notationEl, cur); } catch (err) { console.error('notation', err); }
+      try { noteSteps = DrumNotation.render(notationEl, cur) || []; } catch (err) { noteSteps = []; console.error('notation', err); }
       notationEl.style.minHeight = '';
       scrollEl.scrollTop = top;
       if (phStep >= 0) notationEl.querySelectorAll('.s' + phStep).forEach((e) => e.classList.add('cur'));
+      cursorLine = -1;
+      moveCursor(phStep);
     });
   }
-  q('#peNotationBtn').addEventListener('click', () => {
-    showNotation = !showNotation;
-    notationEl.hidden = !showNotation;
+  function setShowNotation(show) {
+    showNotation = show;
+    notationWrap.hidden = !show;
+    if (!show) setExpanded(false);
     renderControls(); scheduleNotation();
-  });
+  }
+  q('#peNotationBtn').addEventListener('click', () => setShowNotation(!showNotation));
   window.addEventListener('resize', scheduleNotation);
+
+  const UI_KEY = 'tikitaka-editor-ui';
+  const ui = (() => {
+    const defaults = { sideHidden: false, cursor: true };
+    try { return { ...defaults, ...JSON.parse(localStorage.getItem(UI_KEY)) }; } catch { return defaults; }
+  })();
+  const saveUi = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch {} };
+  function setSideHidden(hidden) {
+    ui.sideHidden = hidden; saveUi();
+    root.classList.toggle('side-hidden', hidden);
+    scheduleNotation();
+  }
+  q('#peSideHide').addEventListener('click', () => setSideHidden(true));
+  q('#peSideShow').addEventListener('click', () => setSideHidden(false));
+  root.classList.toggle('side-hidden', ui.sideHidden);
+
+  function moveCursor(step) {
+    const pos = ui.cursor && showNotation && step >= 0 ? noteSteps[step] : null;
+    const svg = notationEl.querySelector('svg');
+    if (!pos || !svg) { cursorEl.hidden = true; return; }
+    const sr = svg.getBoundingClientRect(), wr = notationWrap.getBoundingClientRect();
+    if (pos.line !== cursorLine) {
+      cursorEl.style.transition = 'none';
+      requestAnimationFrame(() => { cursorEl.style.transition = ''; });
+      cursorLine = pos.line;
+    }
+    cursorEl.style.left = sr.left - wr.left + pos.x + 'px';
+    cursorEl.style.top = sr.top - wr.top + pos.top + 'px';
+    cursorEl.style.height = pos.bottom - pos.top + 'px';
+    cursorEl.hidden = false;
+  }
+  q('#peCursorBtn').addEventListener('click', () => {
+    ui.cursor = !ui.cursor; saveUi();
+    renderControls(); moveCursor(phStep);
+  });
+
+  function stepAt(clientX, clientY) {
+    const svg = notationEl.querySelector('svg');
+    if (!svg || !noteSteps.length) return -1;
+    const r = svg.getBoundingClientRect();
+    const x = clientX - r.left, y = clientY - r.top;
+    const dist = (p) => (y < p.top ? p.top - y : y > p.bottom ? y - p.bottom : 0);
+    let best = -1, bestY = Infinity, bestX = Infinity;
+    noteSteps.forEach((p, i) => {
+      const dy = dist(p), dx = Math.abs(p.x - x);
+      if (dy < bestY || (dy === bestY && dx < bestX)) { best = i; bestY = dy; bestX = dx; }
+    });
+    return best;
+  }
+  function seek(step) {
+    if (step < 0) return;
+    startStep = step;
+    if (playing) stopPlay();
+    setPlayhead(step);
+    revealBar(Math.floor(step / stepsPerBar()));
+  }
+  notationEl.addEventListener('click', (e) => seek(stepAt(e.clientX, e.clientY)));
+
+  let expanded = false;
+  function setExpanded(on) {
+    expanded = on;
+    mainEl.classList.toggle('notation-only', on);
+    q('#peExpand').title = I18n.t(on ? 'editor.collapse' : 'editor.expand');
+    scheduleNotation();
+  }
+  q('#peExpand').addEventListener('click', () => setExpanded(!expanded));
 
   function changed() {
     scheduleNotation();
@@ -70,12 +144,14 @@ window.PatternEditor = (() => {
       b.className = 'pe-item' + (p === cur ? ' active' : '');
       b.innerHTML = '<span></span><small></small>';
       b.firstChild.textContent = p.name;
-      b.lastChild.textContent = `${p.beats}/4 · ${p.bars.length} bar${p.bars.length > 1 ? 's' : ''} · ${p.bpm} BPM`;
+      const bars = p.bars.length > 1 ? I18n.t('editor.barsMany', { n: p.bars.length }) : I18n.t('editor.barsOne');
+      b.lastChild.textContent = I18n.t('editor.listInfo', { beats: p.beats, bars, bpm: p.bpm });
       b.addEventListener('click', () => select(p));
       ul.appendChild(b);
     });
   }
   function select(p) {
+    startStep = 0;
     stopPlay();
     cur = p; PatternStore.activeId = p.id;
     undoStack = []; redoStack = []; updateUndoBtns();
@@ -87,7 +163,7 @@ window.PatternEditor = (() => {
   for (let i = 1; i <= 16; i++) beatsSel.add(new Option(i, i));
   const divSeg = q('#peDiv');
   DIVISIONS.forEach((d) => {
-    const b = document.createElement('button'); b.dataset.v = d.spb; b.textContent = d.name;
+    const b = document.createElement('button'); b.dataset.v = d.spb; b.textContent = I18n.t('division.' + d.spb);
     b.addEventListener('click', () => setDivision(d.spb));
     divSeg.appendChild(b);
   });
@@ -99,6 +175,7 @@ window.PatternEditor = (() => {
     q('#peLoop').classList.toggle('active', loop);
     q('#peClick').classList.toggle('active', clickOn);
     q('#peNotationBtn').classList.toggle('active', showNotation);
+    q('#peCursorBtn').classList.toggle('active', ui.cursor);
   }
 
   function setBeats(n) {
@@ -133,7 +210,7 @@ window.PatternEditor = (() => {
   }
 
   beatsSel.addEventListener('change', () => setBeats(+beatsSel.value));
-  q('#peName').addEventListener('input', (e) => { cur.name = e.target.value || 'Untitled pattern'; PatternStore.persist(cur); renderList(); });
+  q('#peName').addEventListener('input', (e) => { cur.name = e.target.value || I18n.t('editor.untitled'); PatternStore.persist(cur); renderList(); });
   q('#peName').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
   const bpmIn = q('#peBpm');
   function setPatternBpm(v) {
@@ -157,17 +234,17 @@ window.PatternEditor = (() => {
 
     const labels = document.createElement('div');
     labels.className = 'pe-labels';
-    labels.innerHTML = '<div class="pe-corner"></div><div class="pe-label stick">Sticking</div>' +
-      INSTRUMENTS.map((ins) => `<div class="pe-label" data-k="${ins.key}">${ins.name}</div>`).join('');
+    labels.innerHTML = `<div class="pe-corner"></div><div class="pe-label stick">${I18n.t('editor.sticking')}</div>` +
+      INSTRUMENTS.map((ins) => `<div class="pe-label" data-k="${ins.key}">${I18n.t('instrument.' + ins.key)}</div>`).join('');
     frag.appendChild(labels);
 
     cur.bars.forEach((bar, b) => {
       const el = document.createElement('div');
       el.className = 'pe-bar'; el.dataset.b = b;
-      let html = `<div class="pe-bar-head"><span>Bar ${b + 1}</span>
-        <button class="pe-mini" data-act="dup" title="Duplicate bar">Duplicate</button>
-        <button class="pe-mini" data-act="clear" title="Clear bar">Clear</button>
-        ${cur.bars.length > 1 ? '<button class="pe-mini" data-act="del" title="Delete bar">✕</button>' : ''}</div>`;
+      let html = `<div class="pe-bar-head"><span>${I18n.t('editor.bar', { n: b + 1 })}</span>
+        <button class="pe-mini" data-act="dup" title="${I18n.t('editor.duplicateBar')}">${I18n.t('editor.duplicate')}</button>
+        <button class="pe-mini" data-act="clear" title="${I18n.t('editor.clearBar')}">${I18n.t('editor.clear')}</button>
+        ${cur.bars.length > 1 ? `<button class="pe-mini" data-act="del" title="${I18n.t('editor.deleteBar')}">✕</button>` : ''}</div>`;
       const stepCls = (s) => 'c' + (s % spb === 0 ? ' down' : '') + (s % spb === 0 && s ? ' bs' : '');
       html += '<div class="pe-row pe-count">';
       for (let s = 0; s < n; s++) html += `<span class="${stepCls(s)}" data-s="${s}">${s % spb === 0 ? s / spb + 1 : COUNT[spb][s % spb]}</span>`;
@@ -192,12 +269,13 @@ window.PatternEditor = (() => {
     });
 
     const add = document.createElement('button');
-    add.className = 'pe-add'; add.innerHTML = '<span>+</span>Add bar';
+    add.className = 'pe-add'; add.innerHTML = `<span>+</span>${I18n.t('editor.addBar')}`;
     add.addEventListener('click', addBar);
     frag.appendChild(add);
 
     gridEl.innerHTML = '';
     gridEl.appendChild(frag);
+    if (!playing && startStep > 0 && startStep < cur.bars.length * n) setPlayhead(startStep);
     scheduleNotation();
   }
 
@@ -220,11 +298,11 @@ window.PatternEditor = (() => {
     cur.bars.forEach((bar, i) => {
       const card = document.createElement('div');
       card.className = 'pe-arr-card'; card.draggable = true; card.dataset.b = i;
-      card.innerHTML = `<div class="pe-arr-head"><span class="grip">⠿</span><b>Bar ${i + 1}</b>
-        <button class="pe-mini" data-act="left" title="Move earlier" ${i === 0 ? 'disabled' : ''}>◀</button>
-        <button class="pe-mini" data-act="right" title="Move later" ${i === last ? 'disabled' : ''}>▶</button>
-        <button class="pe-mini" data-act="dup" title="Duplicate bar">Duplicate</button>
-        ${last > 0 ? '<button class="pe-mini" data-act="del" title="Delete bar">✕</button>' : ''}</div>
+      card.innerHTML = `<div class="pe-arr-head"><span class="grip">⠿</span><b>${I18n.t('editor.bar', { n: i + 1 })}</b>
+        <button class="pe-mini" data-act="left" title="${I18n.t('editor.moveEarlier')}" ${i === 0 ? 'disabled' : ''}>◀</button>
+        <button class="pe-mini" data-act="right" title="${I18n.t('editor.moveLater')}" ${i === last ? 'disabled' : ''}>▶</button>
+        <button class="pe-mini" data-act="dup" title="${I18n.t('editor.duplicateBar')}">${I18n.t('editor.duplicate')}</button>
+        ${last > 0 ? `<button class="pe-mini" data-act="del" title="${I18n.t('editor.deleteBar')}">✕</button>` : ''}</div>
         <div class="pe-arr-staff"></div>`;
       arrList.appendChild(card);
       try {
@@ -358,8 +436,9 @@ window.PatternEditor = (() => {
     engine.metronomeSilent = true;
     engine.groove = PatternStore.toGroove(cur, { loop, click: clickOn });
     engine.onGrooveStep = (info) => phQueue.push(info);
-    engine.onPatternEnd = (t) => setTimeout(stopPlay, Math.max(0, (t - engine.ctx.currentTime) * 1000));
-    engine.start();
+    engine.onPatternEnd = (t) => setTimeout(() => { startStep = 0; stopPlay(); }, Math.max(0, (t - engine.ctx.currentTime) * 1000));
+    if (startStep >= cur.bars.length * stepsPerBar()) startStep = 0;
+    engine.start({ grooveStep: startStep });
     playBtn.classList.add('on');
   }
   function stopPlay() {
@@ -369,11 +448,21 @@ window.PatternEditor = (() => {
     engine.metronomeSilent = false;
     engine.onGrooveStep = null; engine.onPatternEnd = null;
     phQueue.length = 0;
-    setPlayhead(-1);
+    setPlayhead(startStep > 0 ? startStep : -1);
     playBtn.classList.remove('on');
   }
   const togglePlay = () => (playing ? stopPlay() : startPlay());
   playBtn.addEventListener('click', togglePlay);
+
+  function revealBar(bar) {
+    const wrap = q('#peGridWrap');
+    const el = gridEl.querySelector(`.pe-bar[data-b="${bar}"]`);
+    if (!el) return;
+    const labels = gridEl.querySelector('.pe-labels');
+    const left = el.getBoundingClientRect().left - wrap.getBoundingClientRect().left + wrap.scrollLeft - (labels ? labels.offsetWidth : 0);
+    const right = left + el.offsetWidth + (labels ? labels.offsetWidth : 0);
+    if (left < wrap.scrollLeft || right > wrap.scrollLeft + wrap.clientWidth) wrap.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+  }
 
   function setPlayhead(step) {
     if (step === phStep) return;
@@ -382,11 +471,11 @@ window.PatternEditor = (() => {
     notationEl.querySelectorAll('.cur').forEach((e) => e.classList.remove('cur'));
     if (step >= 0) notationEl.querySelectorAll('.s' + step).forEach((e) => e.classList.add('cur'));
     phStep = step;
+    moveCursor(step);
     const bar = step < 0 ? -1 : Math.floor(step / stepsPerBar());
     if (bar !== phBar) {
       phBar = bar;
-      const el = gridEl.querySelector(`.pe-bar[data-b="${bar}"]`);
-      if (el) el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+      if (playing) revealBar(bar);
     }
   }
   function draw() {
@@ -410,7 +499,7 @@ window.PatternEditor = (() => {
   q('#peNew').addEventListener('click', () => select(PatternStore.create(state.bpm)));
   q('#peDup').addEventListener('click', () => {
     const p = PatternStore.create(cur.bpm);
-    Object.assign(p, JSON.parse(JSON.stringify({ name: cur.name + ' copy', beats: cur.beats, spb: cur.spb, bars: cur.bars })));
+    Object.assign(p, JSON.parse(JSON.stringify({ name: cur.name + I18n.t('editor.copySuffix'), beats: cur.beats, spb: cur.spb, bars: cur.bars })));
     PatternStore.persist(p);
     select(p);
   });
@@ -418,13 +507,13 @@ window.PatternEditor = (() => {
   let delTimer = null;
   delBtn.addEventListener('click', () => {
     if (!delBtn.classList.contains('confirm')) {
-      delBtn.classList.add('confirm'); delBtn.textContent = 'Delete pattern?';
+      delBtn.classList.add('confirm'); delBtn.textContent = I18n.t('editor.deleteConfirm');
       clearTimeout(delTimer);
-      delTimer = setTimeout(() => { delBtn.classList.remove('confirm'); delBtn.textContent = 'Delete'; }, 2500);
+      delTimer = setTimeout(() => { delBtn.classList.remove('confirm'); delBtn.textContent = I18n.t('editor.delete'); }, 2500);
       return;
     }
     clearTimeout(delTimer);
-    delBtn.classList.remove('confirm'); delBtn.textContent = 'Delete';
+    delBtn.classList.remove('confirm'); delBtn.textContent = I18n.t('editor.delete');
     PatternStore.remove(cur.id);
     select(PatternStore.get(PatternStore.activeId) || PatternStore.create(state.bpm));
   });
@@ -434,7 +523,6 @@ window.PatternEditor = (() => {
     if (engine.running) stop();
     isOpen = true;
     root.hidden = false;
-    syncTabs();
     const p = PatternStore.get(PatternStore.activeId) || PatternStore.list()[0] || PatternStore.create(state.bpm);
     select(p);
     requestAnimationFrame(draw);
@@ -443,23 +531,19 @@ window.PatternEditor = (() => {
     if (!isOpen) return;
     stopPlay();
     closeArrange();
+    setExpanded(false);
     isOpen = false;
     root.hidden = true;
-    syncTabs();
     updateGroove();
   }
 
-  const tabs = document.querySelectorAll('#appTabs button');
-  function syncTabs() { tabs.forEach((b) => b.classList.toggle('active', (b.dataset.tab === 'editor') === isOpen)); }
-  tabs.forEach((b) => b.addEventListener('click', () => (b.dataset.tab === 'editor' ? open() : close())));
 
   document.addEventListener('keydown', (e) => {
     if (!isOpen) return;
     const typing = e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT';
-    if (e.key === 'Escape') { if (typing) e.target.blur(); else if (arrOpen) closeArrange(); return; }
+    if (e.key === 'Escape') { if (typing) e.target.blur(); else if (arrOpen) closeArrange(); else if (expanded) setExpanded(false); return; }
     if (typing) return;
     const mod = e.metaKey || e.ctrlKey;
-    if (mod && e.key === '1') { e.preventDefault(); close(); return; }
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
     else if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
@@ -478,7 +562,7 @@ window.PatternEditor = (() => {
   function playRemote({ id, bpm, loop: loopOpt }) {
     const p = PatternStore.get(id);
     if (!p) throw new Error(`Pattern ${id} not found.`);
-    open();
+    Views.show('editor');
     if (p !== cur) select(p);
     if (bpm !== undefined) setPatternBpm(bpm);
     if (loopOpt !== undefined) { loop = loopOpt; renderControls(); }
@@ -491,6 +575,14 @@ window.PatternEditor = (() => {
     if (engine.running) stop();
     return { playing: false };
   }
+  I18n.onChange(() => {
+    divSeg.querySelectorAll('button').forEach((b) => { b.textContent = I18n.t('division.' + b.dataset.v); });
+    delBtn.classList.remove('confirm');
+    q('#peExpand').title = I18n.t(expanded ? 'editor.collapse' : 'editor.expand');
+    if (!cur) return;
+    renderList(); renderGrid();
+    if (arrOpen) renderArrange();
+  });
   window.tikitaka.player.onCommand((cmd) => (cmd.action === 'play' ? playRemote(cmd) : stopRemote()));
 
   return { open, close, isOpen: () => isOpen };
