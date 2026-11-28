@@ -1,0 +1,25 @@
+{
+  "name": "tikitaka",
+  "productName": "Tikitaka",
+  "version": "0.1.0",
+  "description": "Tikitaka: Electron ile masaüstü metronom",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.berat.tikitaka",
+    "productName": "Tikitaka",
+    "files": ["main.js", "preload.js", "src/**/*", "build/icon.png"],
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "build/icon.icns",
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }]
+    }
+  }
+}

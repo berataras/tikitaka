@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>Tikitaka</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="drag-bar"></div>
+  <div class="layout">
+    <main class="stage">
+      <div class="view-toggle" id="viewToggle">
+        <button data-v="bars" class="active">Bars</button>
+        <button data-v="numbers">Numbers</button>
+      </div>
+
+      <div class="beat-panel" id="beatPanel">
+        <div class="beats" id="beats"></div>
+      </div>
+      <div class="bar-info"><span id="barNum"></span></div>
+
+      <div class="bpm-value" id="bpmValue" contenteditable="true" spellcheck="false">120</div>
+      <div class="tempo-name" id="tempoName">Allegro</div>
+
+      <input type="range" id="bpmSlider" min="30" max="300" value="120" />
+
+      <div class="steps">
+        <button data-step="-10">-10</button>
+        <button data-step="-5">-5</button>
+        <button data-step="-1">-1</button>
+        <button id="tapBtn" class="tap">Tap</button>
+        <button data-step="1">+1</button>
+        <button data-step="5">+5</button>
+        <button data-step="10">+10</button>
+      </div>
+      <button id="playBtn" class="play" aria-label="Start / Stop">
+        <span class="play-inner">
+      <svg id="playIcon" viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z"/></svg>
+      <svg id="stopIcon" viewBox="0 0 24 24" hidden><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
+        </span>
+      </button>
+
+    </main>
+
+    <aside class="settings">
+      <h2>Settings</h2>
+
+      <h3>Beats</h3>
+      <div class="squares" id="beatsSeg"></div>
+
+      <h3>Subdivision</h3>
+      <div class="squares" id="subSeg">
+        <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button>
+      </div>
+
+      <h3>Sound Style</h3>
+      <div class="pills" id="soundSeg">
+        <button data-v="click">Classic Click</button>
+        <button data-v="wood">Woodblock</button>
+        <button data-v="drums">Drum Kit</button>
+      </div>
+
+      <h3>Volume</h3>
+      <input type="range" id="volume" min="0" max="100" value="100" />
+
+      <h2 class="mt">Practice Tools</h2>
+
+      <div class="tool">
+        <div class="toggle-row">
+          <h3>Practice Timer <span class="timer-readout" id="timerReadout"></span></h3>
+          <label class="switch"><input type="checkbox" id="timerOn" /><span></span></label>
+        </div>
+        <div class="pills" id="timerSeg">
+          <button data-v="1">1 min</button><button data-v="3">3 min</button><button data-v="5">5 min</button><button data-v="10">10 min</button>
+        </div>
+      </div>
+
+      <div class="tool">
+        <div class="toggle-row">
+          <h3>Backing Groove</h3>
+          <label class="switch"><input type="checkbox" id="grooveOn" /><span></span></label>
+        </div>
+        <div id="grooveBox" class="groove-box">
+          <div class="chips" id="genreChips"></div>
+          <div class="player">
+            <button id="gPrev" aria-label="Previous">⏮</button>
+            <span id="gName">–</span>
+            <button id="gNext" aria-label="Next">⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tool">
+        <div class="toggle-row">
+          <h3>Tempo Trainer</h3>
+          <label class="switch"><input type="checkbox" id="ttOn" /><span></span></label>
+        </div>
+        <div class="fields">
+          <label>Start<input type="number" id="ttStart" value="80" min="30" max="300" /></label>
+          <label>Target<input type="number" id="ttEnd" value="140" min="30" max="300" /></label>
+          <label>Step<input type="number" id="ttStep" value="5" min="1" max="50" /></label>
+          <label>Every N bars<input type="number" id="ttBars" value="4" min="1" max="64" /></label>
+        </div>
+      </div>
+
+      <div class="tool">
+        <div class="toggle-row">
+          <h3>Gap Trainer</h3>
+          <label class="switch"><input type="checkbox" id="gapOn" /><span></span></label>
+        </div>
+        <div class="fields">
+          <label>Play (bars)<input type="number" id="gapPlay" value="2" min="1" max="32" /></label>
+          <label>Mute (bars)<input type="number" id="gapMute" value="2" min="1" max="32" /></label>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="grooves.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
