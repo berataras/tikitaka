@@ -4,6 +4,22 @@ Tikitaka is a clean, precise desktop metronome for macOS, built with Electron an
 
 ![Tikitaka screenshot](docs/screenshot.png)
 
+## Download
+
+Get the latest version from the **[Releases page](https://github.com/berataras/tikitaka/releases/latest)**:
+
+- **Apple Silicon** (M1/M2/M3/M4…): `Tikitaka-<version>-arm64.dmg`
+- **Intel**: `Tikitaka-<version>-x64.dmg`
+
+Open the DMG and drag **Tikitaka** into **Applications**.
+
+> **First launch:** the app is not signed with an Apple Developer ID or notarized, so macOS may block it.
+> Right-click the app in Finder → **Open** → **Open**. If macOS says the app is "damaged", run:
+>
+> ```bash
+> xattr -cr /Applications/Tikitaka.app
+> ```
+
 ## Features
 
 - **Tempo**: 30–300 BPM, slider, −10 / −5 / −1 / +1 / +5 / +10 step buttons, click the BPM number to type a value, tap tempo
