@@ -1,5 +1,3 @@
-// Ses motoru: Web Audio API ile önden zamanlama (lookahead scheduler).
-// setInterval sadece "uyandırıcı"; sesler AudioContext saatine göre kesin zamanda çalınır.
 class MetronomeEngine {
   constructor() {
     this.ctx = null;
@@ -7,30 +5,26 @@ class MetronomeEngine {
     this.bpm = 120;
     this.beatsPerBar = 4;
     this.subdivision = 1;
-    this.beatStates = [0, 1, 1, 1]; // 0 vurgulu, 1 normal, 2 hafif, 3 sessiz
+    this.beatStates = [0, 1, 1, 1];
     this.sound = 'click';
     this.volume = 0.8;
     this.running = false;
-    this.lookahead = 25;        // ms
-    this.scheduleAhead = 0.12;  // s
-    this.onTick = null;         // (info) => void, görsel kuyruk için
-    this.onBar = null;          // (barIndex) => void, ölçü başında (zamanlama döngüsünde)
+    this.lookahead = 25;
+    this.scheduleAhead = 0.12;
+    this.onTick = null;
+    this.onBar = null;
     this.isBarMuted = () => false;
-    this.groove = null;          // GROOVES içinden bir desen ya da null
-    this.groovePending = false;  // bir sonraki ölçü başında başlat
-    this.grooveDone = false;     // tek seferlik desen bitti
-    this.metronomeSilent = false; // desen editöründe metronom tıkı susar
-    this.onGrooveStep = null;    // ({time, step}) => void, editördeki oynatma çizgisi için
-    this.onPatternEnd = null;    // (time) => void, tek seferlik desen bitince
-    this.samples = {};           // 'kick' -> AudioBuffer (enstrüman başına tek dosya)
-    this.sampleData = {};        // çözülmeyi bekleyen ham dosyalar
+    this.groove = null;
+    this.groovePending = false;
+    this.grooveDone = false;
+    this.metronomeSilent = false;
+    this.onGrooveStep = null;
+    this.onPatternEnd = null;
+    this.samples = {};
+    this.sampleData = {};
     this.loadSamples();
   }
 
-  // Davul örneklerini uygulama açılırken oku; AudioContext oluşunca çözülür.
-  // fetch file:// adreslerinde çalışmadığı için XMLHttpRequest kullanılır.
-  // Her enstrümanda tek dosya var (sounds/tk-<anahtar>.ogg); ghost / normal / accent farkı gain ile yapılır.
-  // Yüklenemeyen enstrüman sentez sesine düşer (hit() içinde).
   loadSamples() {
     MetronomeEngine.KIT.forEach((key) => {
       const xhr = new XMLHttpRequest();
@@ -55,8 +49,6 @@ class MetronomeEngine {
     }
   }
 
-  // Seviyeye göre katman: vurgu (X), normal (x), hafif (g). Aynı dosya çalınır, fark yalnızca gain'dedir;
-  // katman içinde seviyeyle hafif ölçekleme (ör. alt bölüm vuruşları) korunur.
   playSample(key, t, lv) {
     const buf = this.samples[key];
     if (!buf) return false;
@@ -70,7 +62,6 @@ class MetronomeEngine {
     return true;
   }
 
-  // Eski {k, s, h} desenlerini {tracks} biçimine çevirir
   static normGroove(g) {
     if (!g || g.tracks) return g;
     return { ...g, len: g.k.length, tracks: { hihat: g.h, kick: g.k, snare: g.s } };
@@ -87,7 +78,6 @@ class MetronomeEngine {
     this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
     this.master = this.ctx.createGain();
     this.master.gain.value = this.volume;
-    // Aynı anda çalan birçok vuruş toplanıp kırpılmasın diye çıkışta yumuşak bir sınırlayıcı
     this.limiter = this.ctx.createDynamicsCompressor();
     this.limiter.threshold.value = -3; this.limiter.knee.value = 3; this.limiter.ratio.value = 12;
     this.limiter.attack.value = 0.002; this.limiter.release.value = 0.1;
@@ -96,7 +86,6 @@ class MetronomeEngine {
     this.decodeSamples();
   }
 
-  // 3 sn: zil kuyrukları (crash/ride) tampon bitmeden sönsün, ortada kesilip çıtırdamasın
   makeNoise() {
     const len = this.ctx.sampleRate * 3;
     const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
@@ -199,7 +188,6 @@ class MetronomeEngine {
     return g;
   }
 
-  // Atak rampası olmadan tam seviyeden başlayan zarf
   hitEnv(t, peak, decay) {
     const g = this.ctx.createGain();
     g.gain.setValueAtTime(peak, t);
@@ -266,7 +254,6 @@ class MetronomeEngine {
     s.start(t); s.stop(t + 0.05);
   }
 
-  // x = normal, X = vurgulu, g = hafif (ghost)
   grooveHit(t, g, i) {
     for (const key in g.tracks) {
       const lv = MetronomeEngine.LEVELS[g.tracks[key][i]];
@@ -277,7 +264,6 @@ class MetronomeEngine {
 
   hit(key, t, lv) {
     if (this.playSample(key, t, lv)) return;
-    // Örnek yüklenemediyse sentez sese geri dön
     switch (key) {
       case 'kick': return this.kick(t, lv);
       case 'snare': return this.snare(t, lv * 0.9);
@@ -293,7 +279,6 @@ class MetronomeEngine {
     }
   }
 
-  // Tek seferlik ön dinleme (editörde nota koyunca)
   preview(key, lv) {
     this.ensureCtx();
     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -314,23 +299,19 @@ class MetronomeEngine {
   openHat(t, lvl) { this.metalNoise(t, lvl * 0.8, 0.38, 9000, 6500); }
   pedal(t, lvl) { this.metalNoise(t, lvl * 0.6, 0.035, 7500, 5000, 2); }
 
-  // Crash: inharmonik kare dalgalardan metalik gövde + zamanla kararan gürültü.
-  // Gerçek zil parlak başlar, sönerken tizleri önce kaybeder; sabit tiz gürültü cızırtı gibi duyulur.
   crash(t, lvl) {
     const ctx = this.ctx, dur = 2.4;
     const out = ctx.createGain();
     out.gain.setValueAtTime(0.0001, t);
-    out.gain.linearRampToValueAtTime(lvl * 0.65, t + 0.004);          // tık sesini önleyen kısa atak
-    out.gain.setTargetAtTime(lvl * 0.26, t + 0.004, 0.05);            // ilk 150 ms'de hızlı düşüş
-    out.gain.setTargetAtTime(0.0001, t + 0.15, 0.45);                // ~2 sn'lik doğal kuyruk
-    // Kararma: alçak geçiren filtre 12 kHz'den 4 kHz'e iner
+    out.gain.linearRampToValueAtTime(lvl * 0.65, t + 0.004);
+    out.gain.setTargetAtTime(lvl * 0.26, t + 0.004, 0.05);
+    out.gain.setTargetAtTime(0.0001, t + 0.15, 0.45);
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass'; lp.Q.value = 0.4;
     lp.frequency.setValueAtTime(12000, t);
     lp.frequency.exponentialRampToValueAtTime(4000, t + dur);
     lp.connect(out); out.connect(this.master);
 
-    // Metalik gövde: oranları tam sayı olmayan 6 kare dalga, yalnızca üst harmonikleri duyulur
     const body = ctx.createGain(); body.gain.value = 0.16;
     const bp = ctx.createBiquadFilter();
     bp.type = 'bandpass'; bp.frequency.value = 8500; bp.Q.value = 0.7;
@@ -342,10 +323,9 @@ class MetronomeEngine {
       o.type = 'square'; o.frequency.value = 340 * r;
       o.connect(body); o.start(t); o.stop(t + dur);
     });
-    // Yıkama (wash): gürültü, geniş bir bant geçirenden
     const n = ctx.createBufferSource();
     n.buffer = this.noiseBuf;
-    n.playbackRate.value = 0.9 + Math.random() * 0.2; // her vuruş birebir aynı olmasın
+    n.playbackRate.value = 0.9 + Math.random() * 0.2;
     const nbp = ctx.createBiquadFilter();
     nbp.type = 'bandpass'; nbp.frequency.value = 6500; nbp.Q.value = 0.5;
     const ng = ctx.createGain(); ng.gain.value = 0.7;
@@ -383,14 +363,12 @@ class MetronomeEngine {
     this.noise(t, lvl * 0.3, 0.02, 'highpass', 3000);
   }
 
-  // Davul seti: her vuruşta hi-hat, vurgulu vuruşta ek olarak kick
   drums(t, kind) {
     this.hit('hihat', t, { accent: 1, normal: 0.9, ghost: 0.35, sub: 0.6 }[kind]);
     if (kind === 'accent') this.hit('kick', t, 1);
   }
 }
 MetronomeEngine.LEVELS = { x: 0.9, X: 1, g: 0.35 };
-// Örnek katmanları: gain (ghost / normal / accent) ve her katmanın beklenen seviyesi (LEVELS ile uyumlu)
 MetronomeEngine.LAYER_GAIN = { ghost: 0.35, normal: 0.8, accent: 1 };
 MetronomeEngine.LAYER_LEVEL = { ghost: 0.35, normal: 0.9, accent: 1 };
 MetronomeEngine.KIT = ['kick', 'snare', 'cross', 'tom1', 'tom2', 'tom3', 'hihat', 'openhat', 'pedal', 'crash', 'ride'];

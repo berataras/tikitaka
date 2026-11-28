@@ -1,6 +1,3 @@
-// Kullanıcının yazdığı davul desenleri: tanımlar, saklama ve motor biçimine çevirme.
-// Bir desen: { id, name, bpm, beats, spb, bars: [{ tracks: { key: '.x.X.g..' }, sticking: '.R.L' }] }
-// Karakterler: . boş, x normal, X vurgulu, g hafif (ghost). Sticking: . boş, R sağ, L sol.
 window.INSTRUMENTS = [
   { key: 'crash', name: 'Crash' },
   { key: 'ride', name: 'Ride' },
@@ -56,7 +53,6 @@ window.PatternStore = (() => {
     return p;
   }
 
-  // Motorun çalabileceği tek uzun desen (bütün ölçüler art arda)
   function toGroove(p, opts = {}) {
     const tracks = {};
     INSTRUMENTS.forEach(({ key }) => { tracks[key] = p.bars.map((b) => b.tracks[key]).join(''); });

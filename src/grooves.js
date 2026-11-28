@@ -1,5 +1,3 @@
-// Kendi yazdığımız basit davul desenleri. spb = vuruş başına adım (4 = onaltılık, 3 = triole).
-// k = kick, s = snare, h = hi-hat, x = vuruş, g = hafif (ghost), . = boş
 window.GROOVES = [
   { genre: 'Rock', name: 'Straight Eighths', spb: 4, k: 'x.......x.x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
   { genre: 'Rock', name: 'Half Time', spb: 4, k: 'x.....x.........', s: '........x.......', h: 'x.x.x.x.x.x.x.x.' },

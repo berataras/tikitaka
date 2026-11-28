@@ -1,10 +1,7 @@
-// Desenin davul notası: VexFlow ile perküsyon portesine çizer.
-// Eller (zil, trampet, tomlar) sapı yukarı bir ses, ayaklar (kick, hi-hat pedalı) sapı aşağı ikinci ses.
 window.DrumNotation = (() => {
   const VF = Vex.Flow;
   const { Renderer, Stave, StaveNote, GhostNote, Voice, Formatter, Beam, Tuplet, Articulation, Annotation, Dot, Fraction, Parenthesis, Modifier } = VF;
 
-  // Standart davul anahtarı (porte üzerindeki yerler)
   const KEYS = {
     crash: 'a/5/x2', ride: 'f/5/x2', hihat: 'g/5/x2', openhat: 'g/5/x2',
     tom1: 'e/5', tom2: 'd/5', tom3: 'a/4', snare: 'c/5', cross: 'c/5/x2',
@@ -16,7 +13,6 @@ window.DrumNotation = (() => {
   const TUPLET_UNIT = { 3: '8', 6: '16' };
   const INK = '#141414';
 
-  // Bir vuruş içindeki parçalar: [{start, len, rest}]
   function segments(onsets, spb) {
     const out = [];
     if (!onsets.some(Boolean)) return [{ start: 0, len: spb, rest: true, whole: true }];
@@ -29,7 +25,6 @@ window.DrumNotation = (() => {
       let j = i + 1;
       while (j < spb && !onsets[j]) j++;
       if (!onsets[i]) {
-        // 3 adımlık es yerine 2 + 1 (okunması daha kolay)
         if (j - i === 3) { out.push({ start: i, len: 2, rest: true }); out.push({ start: i + 2, len: 1, rest: true }); }
         else out.push({ start: i, len: j - i, rest: true });
       } else out.push({ start: i, len: j - i, rest: false });
@@ -45,7 +40,6 @@ window.DrumNotation = (() => {
     const notes = [], beams = [], tuplets = [], stick = [], marks = [];
     for (let b = 0; b < beats; b++) {
       if (!any) {
-        // Boş ölçü: ellerin sesinde tek bir ölçü esi, ayaklarda görünmez dolgu
         if (up && emptyBar && b === 0) notes.push(new StaveNote({ keys: ['d/5'], duration: 'wr', align_center: true }));
         else if (!up || !emptyBar) notes.push(new GhostNote({ duration: 'q' }));
         continue;
@@ -92,14 +86,12 @@ window.DrumNotation = (() => {
     return { voice, beams, tuplets, stick, marks };
   }
 
-  // opts.firstMeasure: ilk ölçünün numarası, opts.noEnd: son çift çizgiyi çizme (tek bar önizlemesi için)
   function render(el, p, opts = {}) {
     el.innerHTML = '';
     const W = Math.max(300, el.clientWidth - 8);
     const n = p.beats * p.spb;
-    const head = 78; // nota anahtarı + ölçü işareti
+    const head = 78;
     const barW = (first) => Math.min(W - 10, Math.max(170, n * (p.spb >= 4 ? 24 : 34) + 30) + (first ? head : 0));
-    // Satırlara yerleştir
     const lines = [];
     let x = 0;
     p.bars.forEach((bar, i) => {
@@ -131,17 +123,14 @@ window.DrumNotation = (() => {
         new Formatter().joinVoices([hands.voice, feet.voice]).formatToStave([hands.voice, feet.voice], stave);
         hands.voice.draw(ctx, stave); feet.voice.draw(ctx, stave);
         [...hands.beams, ...feet.beams].forEach((b) => b.setContext(ctx).draw());
-        // Triole rakamı bir kez: önce ellerin üstünde, eller boşsa ayakların altında
         for (let b = 0; b < p.beats; b++) {
           const t = hands.tuplets[b] || feet.tuplets[b];
           if (t) t.setContext(ctx).draw();
         }
-        // Oynatma çizgisi için her notaya adım sınıfı (s<adım>)
         [...hands.marks, ...feet.marks].forEach(({ note, step }) => {
           const g = el.querySelector('#vf-' + note.getAttribute('id'));
           if (g) g.classList.add('s' + step);
         });
-        // Sticking (R / L) portenin üstünde, notanın hizasında
         const y = stave.getYForLine(0) - 46;
         hands.stick.forEach(({ note, text }) => {
           ctx.save(); ctx.setFont('Archivo', 11, 'bold'); ctx.setFillStyle('#5b4ba8');

@@ -25,7 +25,6 @@ const TEMPO_NAMES = [
 ];
 const tempoName = (b) => TEMPO_NAMES.find(([max]) => b < max)[1];
 
-// ---- BPM ----
 function setBpm(v, fromInput) {
   v = Math.max(30, Math.min(300, Math.round(v)));
   state.bpm = v; engine.bpm = v;
@@ -46,7 +45,6 @@ bpmEl.addEventListener('blur', () => {
   setBpm(isNaN(n) ? state.bpm : n);
 });
 
-// ---- Tap tempo ----
 let taps = [];
 function tap() {
   const now = performance.now();
@@ -62,7 +60,6 @@ function tap() {
 }
 $('#tapBtn').addEventListener('click', tap);
 
-// ---- Beats görseli ----
 function renderBeats() {
   const wrap = $('#beats');
   wrap.innerHTML = '';
@@ -89,7 +86,6 @@ function setBeats(n) {
   markSeg('#beatsSeg', n); renderBeats(); save();
 }
 
-// ---- Bars / Numbers ----
 function setView(v) {
   state.view = v;
   $('#beatPanel').classList.toggle('numbers', v === 'numbers');
@@ -98,8 +94,6 @@ function setView(v) {
 }
 document.querySelectorAll('#viewToggle button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.v)));
 
-// ---- Ritim eşliği ----
-// Hazır desenler + kullanıcının Pattern Editor'da yazdıkları
 const allGrooves = () => [...GROOVES, ...PatternStore.list().map((p) => PatternStore.toGroove(p))];
 const genreList = () => allGrooves().filter((g) => state.genre === 'All' || g.genre === state.genre);
 function updateGroove() {
@@ -125,7 +119,6 @@ $('#grooveOn').addEventListener('change', updateGroove);
 $('#gPrev').addEventListener('click', () => { const n = genreList().length; if (!n) return; state.grooveIdx = (state.grooveIdx - 1 + n) % n; updateGroove(); });
 $('#gNext').addEventListener('click', () => { const n = genreList().length; if (!n) return; state.grooveIdx = (state.grooveIdx + 1) % n; updateGroove(); });
 
-// ---- Segment butonları ----
 function markSeg(sel, v) {
   document.querySelectorAll(sel + ' button').forEach((b) => b.classList.toggle('active', b.dataset.v == v));
 }
@@ -144,7 +137,6 @@ document.querySelectorAll('#soundSeg button').forEach((b) => b.addEventListener(
 }));
 $('#volume').addEventListener('input', (e) => { state.volume = +e.target.value; engine.setVolume(state.volume / 100); save(); });
 
-// ---- Pratik zamanlayıcı ----
 let timerEnd = 0, timerInt = null;
 let timerPick = 5;
 function setTimerMin(min) {
@@ -168,7 +160,6 @@ function armTimer() {
   tick(); timerInt = setInterval(tick, 250);
 }
 
-// ---- Antrenörler (ölçü başında zamanlama döngüsünden çağrılır) ----
 const num = (id) => +$(id).value || 0;
 const editorOpen = () => window.PatternEditor && PatternEditor.isOpen();
 engine.onBar = (bar) => {
@@ -186,7 +177,6 @@ engine.isBarMuted = (bar) => {
   return bar % (p + m) >= p;
 };
 
-// ---- Görsel senkron (ses saatine göre) ----
 const queue = [];
 engine.onTick = (info) => queue.push(info);
 function draw() {
@@ -207,7 +197,6 @@ function draw() {
 }
 requestAnimationFrame(draw);
 
-// ---- Başlat / durdur ----
 function start() {
   if ($('#ttOn').checked) setBpm(num('#ttStart'));
   queue.length = 0;
@@ -223,9 +212,8 @@ function stop() {
 const toggle = () => (engine.running ? stop() : start());
 $('#playBtn').addEventListener('click', toggle);
 
-// ---- Klavye ----
 document.addEventListener('keydown', (e) => {
-  if (editorOpen()) return; // editör kendi kısayollarını yönetir
+  if (editorOpen()) return;
   if (e.target.tagName === 'INPUT' && e.target.type === 'number') return;
   if (e.code === 'Space') { e.preventDefault(); toggle(); }
   else if (e.key === 'ArrowRight') setBpm(state.bpm + 1);
@@ -235,10 +223,8 @@ document.addEventListener('keydown', (e) => {
   else if (e.key.toLowerCase() === 't') tap();
   else if (e.key.toLowerCase() === 'e' || ((e.metaKey || e.ctrlKey) && e.key === '2')) { e.preventDefault(); PatternEditor.open(); }
 });
-// Butonlar odakta kalınca Space onları tetiklemesin
 document.querySelectorAll('button').forEach((b) => b.addEventListener('keydown', (e) => { if (e.code === 'Space') e.preventDefault(); }));
 
-// ---- İlk durum ----
 engine.sound = state.sound; engine.subdivision = state.sub; engine.setVolume(state.volume / 100);
 $('#volume').value = state.volume;
 markSeg('#subSeg', state.sub); markSeg('#soundSeg', state.sound); markSeg('#timerSeg', timerPick);

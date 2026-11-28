@@ -14,7 +14,7 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      backgroundThrottling: false // arka planda da zamanlama bozulmasın
+      backgroundThrottling: false
     }
   });
   win.loadFile(path.join(__dirname, 'src', 'index.html'));

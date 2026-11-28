@@ -1,4 +1,3 @@
-// Desen editörü: davul adım ızgarası, oynatma, geri al/yinele ve desen kütüphanesi.
 window.PatternEditor = (() => {
   const q = (s) => document.querySelector(s);
   const root = q('#editor');
@@ -6,15 +5,13 @@ window.PatternEditor = (() => {
   let isOpen = false, cur = null, playing = false;
   let loop = true, clickOn = false;
   let undoStack = [], redoStack = [];
-  let colCells = [];   // global adım -> o sütundaki hücreler
+  let colCells = [];
   let phStep = -1, phBar = -1;
   const phQueue = [];
 
   const stepsPerBar = () => cur.beats * cur.spb;
   const COUNT = { 2: ['', '&'], 3: ['', '&', 'a'], 4: ['', 'e', '&', 'a'], 6: ['', '·', '·', '&', '·', '·'] };
 
-  // ---- Kaydetme / motorla eşleme ----
-  // ---- Nota görünümü (ızgaranın üstünde) ----
   const notationEl = q('#peNotation');
   let showNotation = true, notationQueued = false;
   function scheduleNotation() {
@@ -23,7 +20,12 @@ window.PatternEditor = (() => {
     requestAnimationFrame(() => {
       notationQueued = false;
       if (!isOpen || !showNotation || !cur) return;
+      const scrollEl = q('#peScroll');
+      const top = scrollEl.scrollTop;
+      notationEl.style.minHeight = notationEl.offsetHeight + 'px';
       try { DrumNotation.render(notationEl, cur); } catch (err) { console.error('notation', err); }
+      notationEl.style.minHeight = '';
+      scrollEl.scrollTop = top;
       if (phStep >= 0) notationEl.querySelectorAll('.s' + phStep).forEach((e) => e.classList.add('cur'));
     });
   }
@@ -40,7 +42,6 @@ window.PatternEditor = (() => {
     if (playing) engine.groove = PatternStore.toGroove(cur, { loop, click: clickOn });
   }
 
-  // ---- Geri al / yinele ----
   const snap = () => JSON.stringify({ beats: cur.beats, spb: cur.spb, bars: cur.bars });
   function pushUndo() {
     undoStack.push(snap());
@@ -61,7 +62,6 @@ window.PatternEditor = (() => {
     q('#peRedo').disabled = !redoStack.length;
   }
 
-  // ---- Kütüphane ----
   function renderList() {
     const ul = q('#peList');
     ul.innerHTML = '';
@@ -83,7 +83,6 @@ window.PatternEditor = (() => {
     renderList(); renderControls(); renderGrid();
   }
 
-  // ---- Üst kontroller ----
   const beatsSel = q('#peBeats');
   for (let i = 1; i <= 16; i++) beatsSel.add(new Option(i, i));
   const divSeg = q('#peDiv');
@@ -113,7 +112,6 @@ window.PatternEditor = (() => {
     });
     renderGrid(); renderList(); changed();
   }
-  // Bölüm değişince notaları zamandaki yerlerine taşı; yeni ızgaraya düşmeyenler kaybolur (geri alınabilir)
   function setDivision(spb) {
     if (spb === cur.spb) return;
     pushUndo();
@@ -149,7 +147,6 @@ window.PatternEditor = (() => {
   q('#peLoop').addEventListener('click', () => { loop = !loop; renderControls(); if (playing) changed(); });
   q('#peClick').addEventListener('click', () => { clickOn = !clickOn; renderControls(); if (playing) changed(); });
 
-  // ---- Izgara ----
   function cellClass(c) { return c === 'x' ? ' lv-x' : c === 'X' ? ' lv-X' : c === 'g' ? ' lv-g' : ''; }
 
   function renderGrid() {
@@ -158,7 +155,6 @@ window.PatternEditor = (() => {
     colCells = [];
     const frag = document.createDocumentFragment();
 
-    // Sol sabit etiketler
     const labels = document.createElement('div');
     labels.className = 'pe-labels';
     labels.innerHTML = '<div class="pe-corner"></div><div class="pe-label stick">Sticking</div>' +
@@ -205,7 +201,6 @@ window.PatternEditor = (() => {
     scheduleNotation();
   }
 
-  // ---- Bar sıralama penceresi ----
   const arrModal = q('#peArrModal'), arrList = q('#peArrList');
   let arrOpen = false, dragFrom = -1;
   function openArrange() { arrOpen = true; arrModal.hidden = false; renderArrange(); }
@@ -255,7 +250,6 @@ window.PatternEditor = (() => {
       barsChanged();
     }
   });
-  // Sürükle-bırak: kartın sol yarısına bırakınca önüne, sağ yarısına bırakınca arkasına
   const clearDrop = () => arrList.querySelectorAll('.drop-before, .drop-after').forEach((c) => c.classList.remove('drop-before', 'drop-after'));
   arrList.addEventListener('dragstart', (e) => {
     const card = e.target.closest('.pe-arr-card');
@@ -311,8 +305,7 @@ window.PatternEditor = (() => {
     renderGrid(); renderList(); changed();
   });
 
-  // Tıkla ve sürükle ile boyama
-  let paint = null; // { key, value }
+  let paint = null;
   const setChar = (str, i, c) => str.slice(0, i) + c + str.slice(i + 1);
   function cellInfo(el) {
     if (!el || !el.matches('.pe-row:not(.pe-count) > .c')) return null;
@@ -357,10 +350,9 @@ window.PatternEditor = (() => {
   });
   window.addEventListener('pointerup', () => { if (paint) { paint = null; changed(); renderList(); } });
 
-  // ---- Oynatma ----
   const playBtn = q('#pePlay');
   function startPlay() {
-    if (engine.running) stop(); // ana metronom çalıyorsa durdur
+    if (engine.running) stop();
     playing = true;
     phQueue.length = 0;
     engine.metronomeSilent = true;
@@ -373,7 +365,7 @@ window.PatternEditor = (() => {
   function stopPlay() {
     if (!playing) return;
     playing = false;
-    stop(); // motoru durdurur, ana ekrandaki vuruş vurgularını da temizler
+    stop();
     engine.metronomeSilent = false;
     engine.onGrooveStep = null; engine.onPatternEnd = null;
     phQueue.length = 0;
@@ -408,7 +400,6 @@ window.PatternEditor = (() => {
     requestAnimationFrame(draw);
   }
 
-  // ---- Başlık butonları ----
   q('#peUndo').addEventListener('click', undo);
   q('#peRedo').addEventListener('click', redo);
   q('#peClearAll').addEventListener('click', () => {
@@ -423,7 +414,6 @@ window.PatternEditor = (() => {
     PatternStore.persist();
     select(p);
   });
-  // Silme iki tık ister: ilk tık onay sorar
   const delBtn = q('#peDelete');
   let delTimer = null;
   delBtn.addEventListener('click', () => {
@@ -439,7 +429,6 @@ window.PatternEditor = (() => {
     select(PatternStore.get(PatternStore.activeId) || PatternStore.create(state.bpm));
   });
 
-  // ---- Aç / kapat ----
   function open() {
     if (isOpen) return;
     if (engine.running) stop();
@@ -460,7 +449,6 @@ window.PatternEditor = (() => {
     updateGroove();
   }
 
-  // ---- Üst sekmeler ----
   const tabs = document.querySelectorAll('#appTabs button');
   function syncTabs() { tabs.forEach((b) => b.classList.toggle('active', (b.dataset.tab === 'editor') === isOpen)); }
   tabs.forEach((b) => b.addEventListener('click', () => (b.dataset.tab === 'editor' ? open() : close())));
