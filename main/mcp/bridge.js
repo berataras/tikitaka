@@ -26,7 +26,8 @@ async function connectOrLaunch() {
   try { return await connect(); } catch {}
   const bundle = appBundle();
   if (!bundle) throw new Error('Tikitaka is not running. Open Tikitaka and try again.');
-  spawn('open', [bundle], { detached: true, stdio: 'ignore' }).unref();
+  const { ELECTRON_RUN_AS_NODE: _nodeMode, ...env } = process.env;
+  spawn('open', [bundle], { detached: true, stdio: 'ignore', env }).unref();
   for (let waited = 0; waited < LAUNCH_WAIT_MS; waited += RETRY_MS) {
     await wait(RETRY_MS);
     try { return await connect(); } catch {}
