@@ -1,0 +1,58 @@
+---
+schema: 1
+id: area.app-shell
+kind: area
+parent: project
+status: active
+summary: "Electron main entry, window, preload IPC surface, packaging and GitHub releases."
+read_when:
+  - "window, Dock icon, single instance, app startup order"
+  - "preload / window.tikitaka API, new IPC channel"
+  - "build, DMG, version bump, release, install"
+owns:
+  - "main.js"
+  - "preload.js"
+  - "package.json"
+  - "build/"
+entrypoints:
+  - "main.js#createWindow"
+  - "main.js#getWindow"
+  - "preload.js#tikitaka"
+  - "package.json#build"
+sources:
+  - "README.md#Build a .dmg"
+relations:
+  - to: area.patterns
+    type: uses
+    reason: "Startup creates the pattern service before the first window and registers its IPC."
+    evidence: "main.js#app.whenReady"
+  - to: area.agent-integration
+    type: uses
+    reason: "Startup registers agent IPC and starts the MCP socket with the pattern service and player."
+    evidence: "main.js#startMcpSocket"
+checks:
+  - "npm start"
+  - "npm run dist"
+  - "node --check <file>"
+---
+
+# App shell
+
+Starts the app, owns the single window and the `window.tikitaka` IPC surface, and turns the repo into unsigned DMGs for release. It does not hold product logic.
+
+Parent card: [Tikitaka](../index.md)
+
+## Flow and contract
+1. `app.requestSingleInstanceLock()`; a second launch only focuses the window.
+2. On ready: pattern service `init()` → pattern IPC → agent IPC → window → MCP socket.
+3. `getWindow()` recreates and waits for the window when an agent needs it (play/stop).
+4. `preload.js` exposes `tikitaka.patterns`, `tikitaka.agents`, `tikitaka.player`; nothing else reaches Node.
+
+## Rules to keep
+- The pattern service must be initialised before the window loads: the renderer reads patterns synchronously at startup (`patterns:load`).
+- Release steps: bump `version` in `package.json` (and `npm install --package-lock-only`), `npm run dist` → `dist/Tikitaka-<version>-arm64.dmg` and `-x64.dmg`, then `gh release create v<version>` with both DMGs and notes in the style of earlier releases. The app is not notarized; notes keep the right-click → Open and `xattr -cr` hint.
+- `package.json#build.files` must list every runtime folder (`main/**/*`, `src/**/*`); runtime npm packages (`@modelcontextprotocol/sdk`, `zod`) go in `dependencies`.
+
+## Links
+- [Patterns](../patterns/index.md)
+- [Agent integration](../agent-integration/index.md)

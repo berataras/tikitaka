@@ -124,7 +124,8 @@ scripts/         make-drum-sounds.js: builds src/sounds/ from a folder of <key>.
 src/vendor/      VexFlow (music notation library)
 src/fonts/       Archivo font files
 build/           App icon (SVG source, PNG, ICNS)
-docs/            Screenshots, agent integration notes
+docs/            Screenshots, agent integration notes, project map (docs/map/index.md)
+AGENTS.md        Working instructions for AI coding agents
 ```
 
 ## Credits
