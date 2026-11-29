@@ -1,7 +1,7 @@
 const { execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path');
 const SRC = process.argv[2];
-const OUT = process.argv[3] || path.join(__dirname, '..', 'src', 'sounds');
+const OUT = process.argv[3] || path.join(__dirname, '..', 'src', 'public', 'sounds');
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
 const TARGET_DB = -6, SR = 48000;
 const KEYS = ['kick', 'snare', 'cross', 'tom1', 'tom2', 'tom3', 'hihat', 'openhat', 'pedal', 'crash', 'ride'];

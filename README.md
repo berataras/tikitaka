@@ -47,7 +47,7 @@ Open the DMG and drag **Tikitaka** into **Applications**.
 ### Sounds
 
 - The clicks (Classic Click, Woodblock) are synthesized in real time.
-- The drums are synthesized by default. If you put your own recorded samples in `src/sounds/`, the app plays them instead: one Opus file per drum, named `tk-kick.ogg`, `tk-snare.ogg`, `tk-cross.ogg`, `tk-tom1.ogg`, `tk-tom2.ogg`, `tk-tom3.ogg`, `tk-hihat.ogg`, `tk-openhat.ogg`, `tk-pedal.ogg`, `tk-crash.ogg`, `tk-ride.ogg`. Any drum without a file falls back to the synthesized sound. Ghost / normal / accent are gain levels of the same file.
+- The drums are synthesized by default. If you put your own recorded samples in `src/public/sounds/`, the app plays them instead: one Opus file per drum, named `tk-kick.ogg`, `tk-snare.ogg`, `tk-cross.ogg`, `tk-tom1.ogg`, `tk-tom2.ogg`, `tk-tom3.ogg`, `tk-hihat.ogg`, `tk-openhat.ogg`, `tk-pedal.ogg`, `tk-crash.ogg`, `tk-ride.ogg`. Any drum without a file falls back to the synthesized sound. Ghost / normal / accent are gain levels of the same file.
 - `scripts/make-drum-sounds.js` builds these files from a folder of `<key>.mp3` / `<key>.wav` files (e.g. `kick.wav`, `hihat.mp3`): it trims leading silence, adds a short fade-out, peak-normalizes to -6 dBFS and encodes to Opus. It needs `ffmpeg`.
 
   ```bash
@@ -68,8 +68,8 @@ Tikitaka opens in English. Pick **Türkçe** under **Settings → Language** to 
 
 ### Use Tikitaka from your AI agent
 
-Tikitaka includes an MCP server, so an AI agent can create, edit and play your drum patterns, e.g.
-*"Write the verse drum pattern of my favourite song in Tikitaka and play it."*
+Tikitaka includes an MCP server, so an AI agent can create and edit your drum patterns, e.g.
+*"Write the verse drum pattern of my favourite song in Tikitaka."*
 
 Open the **Settings** tab and press **Connect** next to your agent: Claude Desktop, Claude Code, Codex,
 Cursor, VS Code or Gemini CLI. For other agents press **Copy config** and paste it into their MCP settings.
@@ -77,13 +77,13 @@ Tikitaka must be open while the agent uses it. Details: [docs/agent-integration.
 
 ## How it works
 
-`src/audio.js` uses a Web Audio "lookahead" scheduler: a timer wakes up regularly and schedules upcoming
+`src/audio/metronome-engine.ts` uses a Web Audio "lookahead" scheduler: a timer wakes up regularly and schedules upcoming
 clicks against the `AudioContext` clock roughly 120 ms in advance. Sounds are played at exact sample-accurate
 times instead of whenever a JavaScript timer happens to fire, so the tempo does not drift.
 
 ## Run on macOS
 
-Requires Node.js 18+ (`brew install node`).
+Requires Node.js 20.19+ (`brew install node`).
 
 ```bash
 git clone https://github.com/berataras/tikitaka.git
@@ -91,6 +91,8 @@ cd tikitaka
 npm install
 npm start
 ```
+
+`npm start` builds the app and opens it. `npm run dev` opens it with hot reload, and `npm run typecheck` checks the TypeScript.
 
 ## Build a .dmg
 
@@ -105,28 +107,21 @@ so on first launch right-click the app in Finder and choose **Open**.
 ## Project structure
 
 ```
-main.js          Electron main process (window, Dock icon, single instance)
-preload.js       Preload script (pattern, agent and player IPC)
+main/            Electron main process in TypeScript (window, single instance, preload)
 main/patterns/   Pattern service and storage (patterns.json)
 main/mcp/        MCP server, Unix socket and the stdio bridge agents start
 main/agents/     "Connect agents" config writers (Claude, Codex, Cursor, VS Code, Gemini CLI)
-main/player.js   Play / stop requests from agents to the window
-src/index.html   UI markup
-src/styles.css   Styles
-src/app.js       UI logic, settings, practice tools
-src/audio.js     Audio engine: lookahead scheduler, synthesized clicks, drum sample playback
-src/grooves.js   Backing groove patterns
-src/pattern-core.js  Shared pattern rules and validation (UI + main process)
-src/patterns.js  Pattern store in the window, backed by the main-process service
-src/agents.js    Agents list in the Settings tab
-src/views.js     Tab switching (Metronome, Drum Editor, Settings)
-src/i18n.js      English / Turkish texts
-src/editor.js    Drum Editor (grid, playback, bar arranger)
-src/notation.js  Drum notation rendering
-src/sounds/      Optional drum samples (not included; see Sounds)
-scripts/         make-drum-sounds.js: builds src/sounds/ from a folder of <key>.mp3 / .wav files
-src/vendor/      VexFlow (music notation library), Lucide icon license
-src/fonts/       Archivo font files
+shared/          Pattern rules, validation and IPC types used by both the main process and the UI
+src/             React + TypeScript interface, built with Vite
+  App.tsx        Tabs (Metronome, Drum Editor, Settings)
+  audio/         Audio engine: lookahead scheduler, synthesized clicks, drum sample playback
+  notation/      Drum notation rendering (VexFlow)
+  patterns/      Pattern store in the window, backed by the main-process service
+  i18n/          English / Turkish texts
+  features/      metronome/, editor/ and settings/ screens
+  public/sounds/ Drum samples (see Sounds)
+  fonts/         Archivo font files
+scripts/         make-drum-sounds.js: builds src/public/sounds/ from a folder of <key>.mp3 / .wav files
 build/           App icon (SVG source, PNG, ICNS)
 docs/            Screenshots, agent integration notes, project map (docs/map/index.md)
 AGENTS.md        Working instructions for AI coding agents
@@ -134,5 +129,5 @@ AGENTS.md        Working instructions for AI coding agents
 
 ## Credits
 
-The [Archivo](https://github.com/Omnibus-Type/Archivo) font is used under the SIL Open Font License; see `src/fonts/LICENSE`.
-Drum notation is drawn with [VexFlow](https://github.com/0xfe/vexflow) 4.2.5 (MIT License); see `src/vendor/VEXFLOW-LICENSE`.
+The [Archivo](https://github.com/Omnibus-Type/Archivo) font is used under the SIL Open Font License; see `src/public/licenses/ARCHIVO-LICENSE`.
+Drum notation is drawn with [VexFlow](https://github.com/0xfe/vexflow) 4.2.5 (MIT License); see `src/public/licenses/VEXFLOW-LICENSE`.

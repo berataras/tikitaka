@@ -12,58 +12,63 @@ read_when:
   - "expand notation, hide pattern sidebar, editor UI preferences"
   - "scroll behaviour while playing"
   - "arrange bars window, add / clear / duplicate bars"
-  - "agent play / stop arriving in the window"
 owns:
-  - "src/editor.js"
-  - "src/notation.js"
-  - "src/vendor/"
+  - "src/features/editor/"
+  - "src/notation/"
 entrypoints:
-  - "src/editor.js#PatternEditor"
-  - "src/editor.js#renderGrid"
-  - "src/editor.js#scheduleNotation"
-  - "src/editor.js#moveCursor"
-  - "src/editor.js#seek"
-  - "src/editor.js#startPlay"
-  - "src/editor.js#playRemote"
-  - "src/notation.js#DrumNotation"
+  - "src/features/editor/EditorView.tsx#EditorView"
+  - "src/features/editor/StepGrid.tsx#StepGrid"
+  - "src/features/editor/Notation.tsx#Notation"
+  - "src/features/editor/ArrangeModal.tsx#ArrangeModal"
+  - "src/features/editor/usePatternPlayback.ts#usePatternPlayback"
+  - "src/features/editor/usePatternHistory.ts#usePatternHistory"
+  - "src/features/editor/pattern-edits.ts"
+  - "src/notation/drum-notation.ts#renderNotation"
 sources: []
 relations:
   - to: area.patterns
     type: calls
-    reason: "Every edit is saved through the renderer pattern store; agent changes refresh the open editor."
-    evidence: "src/editor.js#changed"
+    reason: "Edits go through patternStore (update while painting, persist to save); agent changes refresh the open editor."
+    evidence: "src/features/editor/EditorView.tsx#changed"
   - to: area.metronome
     type: uses
-    reason: "Playback runs the selected pattern as a groove on the shared audio engine, optionally from a start step."
-    evidence: "src/editor.js#startPlay"
+    reason: "Playback runs the selected pattern as a groove on the shared audio engine and sets the metronome BPM on select."
+    evidence: "src/features/editor/usePatternPlayback.ts#startPlay"
   - to: area.settings
     type: uses
-    reason: "Tab switches and agent play requests go through the view switcher; every label comes from I18n."
-    evidence: "src/editor.js#playRemote"
+    reason: "Every label comes from the i18n dictionary."
+    evidence: "src/features/editor/EditorView.tsx#useI18n"
 checks:
+  - "npm run typecheck"
   - "npm start"
 ---
 
 # Drum Editor
 
-Edits one pattern at a time on a step grid with notation above it, and plays it through the audio engine. It also answers play / stop commands that agents send.
+Edits one pattern at a time on a step grid with notation above it, and plays it through the audio engine.
 
 Parent card: [Tikitaka](../index.md)
 
+## Parts
+- `EditorView` wires everything: current pattern (`patternStore` active item), undo, playback. `useEditorUi` keeps the saved UI preferences and `useEditorShortcuts` the keyboard (Space, ⌘Z / ⇧⌘Z / ⌘Y, Escape).
+- `PatternList` (sidebar), `EditorHeader` (name, arrange, undo / redo, clear, delete with confirm), `Transport` (play, tempo, beats, division, loop / click, notation / cursor).
+- `StepGrid` with one memoised `GridBar` per bar; `Notation` (VexFlow, cursor, seek, expand); `ArrangeModal` (cards with drag and drop).
+- `pattern-edits.ts`: pure, immutable pattern changes (beats, division remap, cells, sticking, bar actions, move, add, clear).
+
 ## Flow and contract
-1. `open()` (called by `Views.show('editor')`) selects the active pattern; `select(p)` resets undo and the start step.
-2. Pointer down/over paints cells (`apply`), pointer up calls `changed()` → `PatternStore.persist(cur)` and a notation re-render.
-3. `DrumNotation.render` returns one `{ x, top, bottom, line }` per global step; `moveCursor` places `#peCursor` from it, `stepAt` maps a click to the nearest step.
-4. `seek(step)` stops playback and sets `startStep`; `startPlay()` calls `engine.start({ grooveStep: startStep })`.
-5. `PatternStore.onChange` (agent edit) swaps `cur` for the new copy; `playRemote` / `stopRemote` handle `player:command`.
+1. Opening the tab stops the metronome and selects the active pattern (or the first, or a new one). `select(p)` rewinds playback, resets undo and sets the metronome BPM.
+2. Pointer down pushes an undo snapshot; pointer down / over paints with `patternStore.update` (no save); pointer up calls `persist` and re-renders the notation. Sticking clicks save at once.
+3. Notation renders only when `notationVersion` changes (saves, select, undo, layout changes, resize), not on every painted cell. `renderNotation` returns one `{ x, top, bottom, line }` per global step for the cursor and click-to-seek.
+4. Playback (`usePatternPlayback`) owns `playing`, the start step and the playhead step. A `requestAnimationFrame` loop reads the groove step queue against the audio clock and sets the playhead; only the two `GridBar`s it touches re-render.
+5. An agent edit refreshes the editor through `patternStore.onExternalChange`; if the open pattern was deleted, the first pattern is selected.
 
 ## Rules to keep
-- Playback must never scroll `#peScroll` vertically. Only `revealBar` scrolls `#peGridWrap` horizontally, and only while playing or after a seek. `.pe-scroll` keeps `overflow-x: hidden`; notation width is computed from the padded content box.
+- Patterns are immutable in the renderer: every edit returns new objects. Undo snapshots keep references to `{ beats, spb, bars }`, so never mutate bars in place.
+- Playback must never scroll `.pe-scroll` vertically. Only `StepGrid.revealBar` scrolls the grid horizontally, while playing or after a seek. `.pe-scroll` keeps `overflow-x: hidden`; notation width is computed from the padded content box.
 - UI preferences (`sideHidden`, `cursor`) live in `localStorage['tikitaka-editor-ui']`. Expanded notation (`.pe-main.notation-only`) is not saved and resets when the editor closes.
-- Undo / redo store JSON snapshots of `beats`, `spb`, `bars`; any new pattern field that the grid edits must be added to `snap()`.
 
 ## Links
 - [Patterns](../patterns/index.md)
 - [Metronome](../metronome/index.md)
 - [Settings and language](../settings/index.md)
-- Agent play flow: [Agent creates and plays a pattern](../flows/agent-pattern-play.md)
+- Agent edit flow: [Agent creates or edits a pattern](../flows/agent-pattern-edit.md)

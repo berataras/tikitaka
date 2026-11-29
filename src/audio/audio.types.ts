@@ -1,0 +1,49 @@
+import type { TTracks } from '../../shared/pattern.types';
+
+export type TSound = 'click' | 'wood' | 'drums';
+
+export type TBeatKind = 'accent' | 'normal' | 'ghost' | 'sub';
+
+export type TBeatState = 0 | 1 | 2 | 3;
+
+export type TLayer = 'accent' | 'normal' | 'ghost';
+
+export interface ITick {
+  time: number;
+  beat: number;
+  sub: number;
+  bar: number;
+  muted: boolean;
+}
+
+export interface IGrooveStep {
+  time: number;
+  step: number;
+}
+
+export interface IStartOptions {
+  grooveStep?: number;
+}
+
+export interface IAudioGraph {
+  ctx: AudioContext;
+  master: GainNode;
+  noise: AudioBuffer;
+}
+
+export interface IGroove {
+  genre: string;
+  name: string;
+  id?: string;
+  spb: number;
+  beats: number;
+  len: number;
+  tracks: Partial<TTracks>;
+  click: boolean;
+  loop: boolean;
+}
+
+export interface IGrooveOptions {
+  click?: boolean;
+  loop?: boolean;
+}

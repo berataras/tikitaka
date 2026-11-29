@@ -1,0 +1,238 @@
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { engine } from '../../audio/metronome-engine';
+import { useI18n } from '../../i18n/I18nProvider';
+import { patternStore, usePatterns } from '../../patterns/pattern-store';
+import { metronomeSettings, useMetronomeSettings } from '../metronome/metronome-settings';
+import { usePatternHistory } from './usePatternHistory';
+import { usePatternPlayback } from './usePatternPlayback';
+import { useEditorUi } from './useEditorUi';
+import { useEditorShortcuts } from './useEditorShortcuts';
+import { withAddedBar, withBarAction, withBeats, withClearedBars, withDivision, withMovedBar } from './pattern-edits';
+import { PatternList } from './PatternList';
+import { EditorHeader } from './EditorHeader';
+import { Transport } from './Transport';
+import { Notation } from './Notation';
+import { StepGrid } from './StepGrid';
+import { ArrangeModal } from './ArrangeModal';
+import { useLatest } from '../../hooks/useLatest';
+import type { IPattern } from '../../../shared/pattern.types';
+import type { IStepGridHandle, TBarAction } from './editor.types';
+
+const current = () => patternStore.find(patternStore.get().activeId);
+
+export function EditorView({ open }: { open: boolean }) {
+  const { t } = useI18n();
+  const { items, activeId } = usePatterns();
+  const { bpm } = useMetronomeSettings();
+  const cur = items.find((p) => p.id === activeId) ?? null;
+  const [showNotation, setShowNotation] = useState(true);
+  const [expanded, setExpanded] = useState(false);
+  const [loop, setLoop] = useState(true);
+  const [clickOn, setClickOn] = useState(false);
+  const [arrangeOpen, setArrangeOpen] = useState(false);
+  const [notationVersion, refreshNotation] = useReducer((n: number) => n + 1, 0);
+  const { ui, updateUi } = useEditorUi(refreshNotation);
+  const history = usePatternHistory();
+  const playback = usePatternPlayback({ cur, loop, clickOn, open });
+  const gridRef = useRef<IStepGridHandle>(null);
+  const tRef = useLatest(t);
+  const openRef = useLatest(open);
+  const { rewind, stopPlay, toggle: togglePlay, seek } = playback;
+  const { push: pushHistory, reset: resetHistory, undo: undoSnap, redo: redoSnap } = history;
+
+  const select = useCallback((p: IPattern) => {
+    rewind();
+    patternStore.setActive(p.id);
+    resetHistory();
+    metronomeSettings.setBpm(p.bpm);
+    refreshNotation();
+  }, [rewind, resetHistory]);
+
+  const fallback = useCallback(() => {
+    const { activeId: id, items: list } = patternStore.get();
+    return patternStore.find(id) ?? list[0] ?? patternStore.create(metronomeSettings.get().bpm, tRef.current('editor.untitled'));
+  }, [tRef]);
+
+  const changed = useCallback((next: IPattern) => {
+    patternStore.persist(next);
+    refreshNotation();
+  }, []);
+
+  const edit = useCallback((fn: (p: IPattern) => IPattern | null) => {
+    const p = current();
+    if (!p) return;
+    const next = fn(p);
+    if (!next) return;
+    pushHistory(p);
+    changed(next);
+  }, [pushHistory, changed]);
+
+  useEffect(() => {
+    if (open) {
+      if (engine.running) engine.stop();
+      select(fallback());
+      return;
+    }
+    stopPlay();
+    setArrangeOpen(false);
+    setExpanded(false);
+  }, [open, select, fallback, stopPlay]);
+
+  useEffect(() => patternStore.onExternalChange(() => {
+    if (!openRef.current) return;
+    if (!current()) select(fallback());
+    else refreshNotation();
+  }), [select, fallback, openRef]);
+
+  const undo = useCallback(() => {
+    const p = current();
+    const snap = p ? undoSnap(p) : null;
+    if (p && snap) changed({ ...p, ...snap });
+  }, [undoSnap, changed]);
+
+  const redo = useCallback(() => {
+    const p = current();
+    const snap = p ? redoSnap(p) : null;
+    if (p && snap) changed({ ...p, ...snap });
+  }, [redoSnap, changed]);
+
+  const onBarAction = useCallback((b: number, act: TBarAction) => edit((p) => withBarAction(p, b, act)), [edit]);
+  const moveBar = useCallback((from: number, to: number) => edit((p) => (to < 0 || to >= p.bars.length || from === to ? null : withMovedBar(p, from, to))), [edit]);
+  const dupBar = useCallback((i: number) => onBarAction(i, 'dup'), [onBarAction]);
+  const delBar = useCallback((i: number) => onBarAction(i, 'del'), [onBarAction]);
+  const onEditStart = useCallback(() => { const p = current(); if (p) pushHistory(p); }, [pushHistory]);
+  const onPaint = useCallback((next: IPattern) => patternStore.update(next), []);
+  const onCommit = useCallback(() => { const p = current(); if (p) changed(p); }, [changed]);
+
+  const addBar = () => {
+    edit(withAddedBar);
+    requestAnimationFrame(() => gridRef.current?.scrollToEnd());
+  };
+
+  const setPatternBpm = (v: number) => {
+    const applied = metronomeSettings.setBpm(v);
+    const p = current();
+    if (p) patternStore.persist({ ...p, bpm: applied });
+    return applied;
+  };
+
+  const duplicate = () => {
+    const p = current();
+    if (!p) return;
+    select(patternStore.create(p.bpm, p.name + t('editor.copySuffix'), { beats: p.beats, spb: p.spb, bars: structuredClone(p.bars) }));
+  };
+
+  const remove = () => {
+    const p = current();
+    if (!p) return;
+    patternStore.remove(p.id);
+    select(fallback());
+  };
+
+  const onSeek = (step: number) => {
+    const p = current();
+    if (p && seek(step)) gridRef.current?.revealBar(Math.floor(step / (p.beats * p.spb)));
+  };
+
+  const n = cur ? cur.beats * cur.spb : 1;
+  const total = cur ? cur.bars.length * n : 0;
+  const playhead = playback.playhead < total ? playback.playhead : -1;
+  const playheadBar = playhead < 0 ? -1 : Math.floor(playhead / n);
+
+  useEffect(() => {
+    if (playback.playing && playheadBar >= 0) gridRef.current?.revealBar(playheadBar);
+  }, [playheadBar, playback.playing]);
+
+  const closeArrange = useCallback(() => setArrangeOpen(false), []);
+  const collapse = useCallback(() => setExpanded(false), []);
+
+  useEditorShortcuts({ open, arrangeOpen, expanded, onTogglePlay: togglePlay, onUndo: undo, onRedo: redo, onCloseArrange: closeArrange, onCollapse: collapse });
+
+  return (
+    <section className={'editor' + (ui.sideHidden ? ' side-hidden' : '')} hidden={!open}>
+      {cur && (
+        <>
+          <PatternList
+            items={items}
+            activeId={cur.id}
+            onSelect={select}
+            onNew={() => select(patternStore.create(bpm, t('editor.untitled')))}
+            onDuplicate={duplicate}
+            onHide={() => updateUi({ sideHidden: true })}
+          />
+
+          <div className={'pe-main' + (expanded ? ' notation-only' : '')}>
+            <EditorHeader
+              key={cur.id}
+              name={cur.name}
+              canUndo={history.canUndo}
+              canRedo={history.canRedo}
+              onShowSide={() => updateUi({ sideHidden: false })}
+              onRename={(name) => { const p = current(); if (p) patternStore.persist({ ...p, name }); }}
+              onArrange={() => setArrangeOpen(true)}
+              onUndo={undo}
+              onRedo={redo}
+              onClear={() => edit(withClearedBars)}
+              onDelete={remove}
+            />
+
+            <Transport
+              playing={playback.playing}
+              bpm={bpm}
+              beats={cur.beats}
+              spb={cur.spb}
+              loop={loop}
+              clickOn={clickOn}
+              showNotation={showNotation}
+              cursorOn={ui.cursor}
+              onTogglePlay={togglePlay}
+              onBpm={setPatternBpm}
+              onBeats={(beats) => edit((p) => (beats === p.beats ? null : withBeats(p, beats)))}
+              onDivision={(spb) => edit((p) => (spb === p.spb ? null : withDivision(p, spb)))}
+              onLoop={() => setLoop(!loop)}
+              onClick={() => setClickOn(!clickOn)}
+              onNotation={() => { setShowNotation(!showNotation); if (showNotation) setExpanded(false); refreshNotation(); }}
+              onCursor={() => updateUi({ cursor: !ui.cursor })}
+            />
+
+            <div className="pe-scroll">
+              <Notation
+                pattern={cur}
+                version={notationVersion}
+                visible={open && showNotation}
+                expanded={expanded}
+                cursorOn={ui.cursor}
+                playhead={playhead}
+                onSeek={onSeek}
+                onToggleExpand={() => setExpanded(!expanded)}
+              />
+
+              <StepGrid
+                ref={gridRef}
+                pattern={cur}
+                playhead={playhead}
+                playing={playback.playing}
+                onEditStart={onEditStart}
+                onPaint={onPaint}
+                onCommit={onCommit}
+                onBarAction={onBarAction}
+                onAddBar={addBar}
+              />
+
+              <p className="pe-legend">
+                <span><i className="lv-x" /><span>{t('editor.legendAdd')}</span></span>
+                <span><i className="lv-X" /><span>{t('editor.legendAccent')}</span></span>
+                <span><i className="lv-g" /><span>{t('editor.legendGhost')}</span></span>
+                <span>{t('editor.legendKeys')}</span>
+              </p>
+            </div>
+          </div>
+
+          {arrangeOpen && (
+            <ArrangeModal pattern={cur} onMove={moveBar} onDup={dupBar} onDel={delBar} onClose={closeArrange} />
+          )}
+        </>
+      )}
+    </section>
+  );
+}

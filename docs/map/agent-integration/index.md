@@ -4,7 +4,7 @@ id: area.agent-integration
 kind: area
 parent: project
 status: active
-summary: "Lets AI agents use Tikitaka over MCP: tools, local transport, play/stop and one-click agent setup."
+summary: "Lets AI agents edit Tikitaka patterns over MCP: tools, local transport and one-click agent setup."
 read_when:
   - "MCP, agent, tool, Claude, Codex, Cursor, VS Code, Gemini CLI"
   - "agent cannot connect, Tikitaka is not running"
@@ -13,27 +13,21 @@ read_when:
 owns:
   - "main/mcp/"
   - "main/agents/"
-  - "main/player.js"
-  - "src/agents.js"
+  - "src/features/settings/AgentsPanel.tsx"
 entrypoints:
-  - "main/mcp/server.js#createMcpServer"
-  - "main/mcp/socket-server.js#startMcpSocket"
-  - "main/mcp/bridge.js#connectOrLaunch"
-  - "main/player.js#createPlayer"
-  - "main/agents/clients.js#createClients"
+  - "main/mcp/server.ts#createMcpServer"
+  - "main/mcp/socket-server.ts#startMcpSocket"
+  - "main/mcp/bridge.ts#connectOrLaunch"
+  - "main/agents/clients.ts#createClients"
 sources:
   - "docs/agent-integration.md"
 relations:
   - to: area.patterns
     type: calls
     reason: "Tools read and change patterns only through the pattern service."
-    evidence: "main/mcp/server.js#createMcpServer"
-  - to: area.drum-editor
-    type: calls
-    reason: "play_pattern / stop_playback are executed by the editor in the window."
-    evidence: "main/player.js#send"
+    evidence: "main/mcp/server.ts#createMcpServer"
 checks:
-  - "npm start, then connect an MCP client to node main/mcp/bridge.js"
+  - "npm run build && npm start, then pipe JSON-RPC into node out/main/mcp/bridge.js"
 ---
 
 # Agent integration
@@ -43,17 +37,17 @@ Gives any MCP agent a small, pattern-level tool set while Tikitaka is open, with
 Parent card: [Tikitaka](../index.md)
 
 ## Child cards
-- [MCP server and tools](mcp-server.md) — tool definitions, format instructions, play/stop.
+- [MCP server and tools](mcp-server.md) — tool definitions and format instructions.
 - [Bridge and socket](bridge-and-socket.md) — how an agent process reaches the running app.
-- [Connect agents](connect-agents.md) — the Agents window that writes agent configs.
+- [Connect agents](connect-agents.md) — the Settings section that writes agent configs.
 
 ## Flow and contract
-Agent starts the bridge → bridge connects to `mcp.sock` (launching the app if needed) → one MCP session per connection in the main process → tools call the pattern service or the player. End to end: [Agent creates and plays a pattern](../flows/agent-pattern-play.md).
+Agent starts the bridge → bridge connects to `mcp.sock` (launching the app if needed) → one MCP session per connection in the main process → tools call the pattern service. End to end: [Agent creates or edits a pattern](../flows/agent-pattern-edit.md).
 
 ## Rules to keep
+- There are no playback tools; `play_pattern` and `stop_playback` were removed after 1.2. Tools never reach into the window.
 - Only well-known agents get a Connect button; others use Copy config. Do not grow the list without a reason.
 - Remote MCP over HTTP with OAuth is the planned cloud path and should reuse `createMcpServer` with another transport.
 
 ## Links
 - [Patterns](../patterns/index.md)
-- [Drum Editor](../drum-editor/index.md)

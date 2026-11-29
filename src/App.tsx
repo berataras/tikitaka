@@ -1,0 +1,57 @@
+import { useEffect, useState } from 'react';
+import { useI18n } from './i18n/I18nProvider';
+import { MetronomeView } from './features/metronome/MetronomeView';
+import { EditorView } from './features/editor/EditorView';
+import { SettingsView } from './features/settings/SettingsView';
+import { activeClass } from './ui/active-class';
+import type { TView } from './app.types';
+
+const ORDER: TView[] = ['metronome', 'editor', 'settings'];
+const VIEW_KEY = 'tikitaka-view';
+
+const isView = (v: unknown): v is TView => ORDER.some((o) => o === v);
+
+function readView(): TView {
+  try {
+    const saved = sessionStorage.getItem(VIEW_KEY);
+    return isView(saved) ? saved : 'metronome';
+  } catch {
+    return 'metronome';
+  }
+}
+
+export function App() {
+  const { t } = useI18n();
+  const [view, setView] = useState(readView);
+
+  useEffect(() => {
+    try { sessionStorage.setItem(VIEW_KEY, view); } catch {}
+  }, [view]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === 'Space' && e.target instanceof HTMLButtonElement) e.preventDefault();
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+      const next = ORDER[Number(e.key) - 1];
+      if (!next) return;
+      e.preventDefault();
+      setView(next);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  return (
+    <>
+      <div className="drag-bar" />
+      <nav className="app-tabs">
+        {ORDER.map((v) => (
+          <button key={v} className={activeClass(v === view)} onClick={() => setView(v)}>{t(`tabs.${v}`)}</button>
+        ))}
+      </nav>
+      <MetronomeView view={view} onOpenEditor={() => setView('editor')} />
+      <EditorView open={view === 'editor'} />
+      <SettingsView open={view === 'settings'} />
+    </>
+  );
+}

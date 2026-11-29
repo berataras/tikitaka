@@ -12,40 +12,45 @@ read_when:
   - "localStorage migration from 1.0.0"
   - "future cloud storage / CloudRepository"
 owns:
-  - "src/pattern-core.js"
-  - "src/patterns.js"
+  - "shared/pattern-core.ts"
+  - "shared/pattern.types.ts"
+  - "src/patterns/"
   - "main/patterns/"
 entrypoints:
-  - "src/pattern-core.js#fixPattern"
-  - "src/pattern-core.js#validatePattern"
-  - "main/patterns/pattern-service.js#createPatternService"
-  - "main/patterns/local-repository.js#createLocalRepository"
-  - "main/patterns/ipc.js#registerPatternIpc"
-  - "src/patterns.js#PatternStore"
+  - "shared/pattern-core.ts#fixPattern"
+  - "shared/pattern-core.ts#validatePattern"
+  - "main/patterns/pattern-service.ts#createPatternService"
+  - "main/patterns/local-repository.ts#createLocalRepository"
+  - "main/patterns/ipc.ts#registerPatternIpc"
+  - "src/patterns/pattern-store.ts#patternStore"
 sources:
   - "docs/agent-integration.md#Decisions"
 relations: []
 checks:
+  - "npm run typecheck"
   - "npm start"
 ---
 
 # Patterns
 
-One source of truth for drum patterns: rules in `pattern-core.js`, data owned by the main-process service, and a renderer cache (`PatternStore`) that saves through IPC.
+One source of truth for drum patterns: rules and types in `shared/`, data owned by the main-process service, and a renderer store (`patternStore`) that saves through IPC.
 
 Parent card: [Tikitaka](../index.md)
 
 ## Flow and contract
-1. A pattern is `{ id, name, bpm, beats, spb, revision, bars: [{ tracks: { <key>: '.xXg…' }, sticking: '.RL…' }] }`; each string has `beats * spb` steps.
-2. `PatternService.save` normalises with `fixPattern`, bumps `revision`, writes all items through the repository and notifies listeners with a `source`.
-3. `createPattern` / `updatePattern` (agents) run `validatePattern` first and fail with a readable list; `update` needs the expected revision.
-4. Changes whose source is not `ui` are broadcast to the window as `patterns:changed`.
-5. `LocalRepository` writes `<userData>/patterns.json` atomically (temp file + rename, serialised writes).
+1. A pattern is `IPattern`: `{ id, name, bpm, beats, spb, revision, bars: [{ tracks: { <key>: '.xXg…' }, sticking: '.RL…' }] }`; each string has `beats * spb` steps.
+2. `fixPattern(unknown)` turns any stored or received value into a full `IPattern` (missing tracks filled, values clamped, an id generated if absent). Everything read from disk or IPC goes through it.
+3. `PatternService.save` normalises with `fixPattern`, bumps `revision`, writes all items through the repository and notifies listeners with a `source`.
+4. `createPattern` / `updatePattern` (agents) run `validatePattern` first and fail with a readable list; `update` needs the expected revision.
+5. Changes whose source is not `ui` are broadcast to the window as `patterns:changed`; `patternStore` replaces its items and calls `onExternalChange` listeners.
+6. `patternStore` holds `{ items, activeId }` for `useSyncExternalStore`. `update` changes memory only; `persist` also saves and then copies back the new `revision`. `create(bpm, name, content?)` adds a starter pattern (or the given `beats` / `spb` / `bars`, used by Duplicate) and saves it once. `create`, `remove` and `setActive` keep `localStorage['tikitaka-active-pattern']` in step.
+7. `LocalRepository` writes `<userData>/patterns.json` atomically (temp file + rename, serialised writes).
 
 ## Rules to keep
 - Migration: when `patterns.json` does not exist, the renderer sends the old `localStorage['tikitaka-patterns']` items once (`importLegacy`); the old key stays as a backup. Never import again once the file exists.
-- Limits come from `PatternCore` only (beats 1–16, spb 2/3/4/6, bpm 30–300, 64 bars); UI, tools and docs must not hard-code other values.
-- The repository interface (`load`, `saveAll`) is the seam for a future `CloudRepository`; the service and tools must not know where data lives.
+- Limits come from `shared/pattern-core.ts` only (beats 1–16, spb 2/3/4/6, bpm 30–300, 64 bars); UI, tools and docs must not hard-code other values.
+- The repository interface (`IPatternRepository`: `load`, `saveAll`) is the seam for a future `CloudRepository`; the service and tools must not know where data lives.
+- `shared/` must stay free of Node, Electron and DOM APIs: it is compiled for the main process and bundled into the renderer.
 
 ## Links
 - Used by: [Drum Editor](../drum-editor/index.md), [Metronome](../metronome/index.md), [Agent integration](../agent-integration/index.md), [App shell](../app-shell/index.md).

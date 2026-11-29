@@ -3,24 +3,42 @@
   "productName": "Tikitaka",
   "version": "1.2.0",
   "description": "Tikitaka: Electron ile masaüstü metronom",
-  "main": "main.js",
+  "main": "out/main/index.js",
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --mac"
+    "build:main": "tsc -p tsconfig.main.json",
+    "build:renderer": "vite build",
+    "build": "npm run build:main && npm run build:renderer",
+    "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "start": "npm run build && electron .",
+    "dev": "npm run build:main && vite --mode desktop",
+    "dist": "npm run build && electron-builder --mac"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vexflow": "^4.2.5",
+    "vite": "^8.4.0"
   },
   "build": {
     "appId": "com.berat.tikitaka",
     "productName": "Tikitaka",
     "files": [
-      "main.js",
-      "preload.js",
-      "main/**/*",
-      "src/**/*",
-      "build/icon.png"
+      {
+        "from": "out",
+        "to": ".",
+        "filter": [
+          "**/*"
+        ]
+      },
+      "build/icon.png",
+      "package.json"
     ],
     "mac": {
       "category": "public.app-category.music",
@@ -35,6 +53,9 @@
           ]
         }
       ]
+    },
+    "extraMetadata": {
+      "main": "main/index.js"
     }
   },
   "dependencies": {

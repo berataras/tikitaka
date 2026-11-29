@@ -5,7 +5,7 @@ Status: steps 1–3 built on `feature/mcp-integration`. Pushed only after it wor
 ## Goal
 
 Anyone can drive Tikitaka from their own AI agent (Claude, Codex, Cursor, VS Code…), e.g.
-"write the verse drum pattern of song X" or "play my rock pattern at 120 BPM".
+"write the verse drum pattern of song X" or "make my rock pattern a half-time feel".
 The agent writes the pattern from its own knowledge; Tikitaka only provides the tools.
 
 ## Decisions
@@ -15,12 +15,12 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
    If the app is closed, the bridge launches the installed app and waits for it (up to 15 s).
    When it cannot (e.g. running from source), it exits with "Tikitaka is not running".
 3. **Transport: stdio bridge + Unix socket, no network port.**
-   - The agent starts the bridge `main/mcp/bridge.js` with the app's own binary in Node mode
+   - The agent starts the bridge `app.asar/main/mcp/bridge.js` (source `main/mcp/bridge.ts`) with the app's own binary in Node mode
      (`ELECTRON_RUN_AS_NODE=1`), so no window or Dock icon appears for it. The bridge has no
      dependencies and only pipes stdin / stdout to the socket.
    - The socket is `~/Library/Application Support/Tikitaka/mcp.sock` (mode 0600).
      `TIKITAKA_SOCKET` overrides the path for both sides (used for isolated testing).
-   - The MCP server itself runs in the app's main process (`main/mcp/socket-server.js`):
+   - The MCP server itself runs in the app's main process (`main/mcp/socket-server.ts`):
      one MCP session per socket connection.
    - No localhost HTTP server, so no auth token or Origin checks are needed.
    - The app holds a single-instance lock so only one copy serves the socket.
@@ -36,18 +36,18 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
      live in one shared module used by both the UI and the tools.
    - The renderer stops touching `localStorage` directly; patterns go through the service.
      Existing patterns in `localStorage` are migrated on first launch.
-   - Done: `src/pattern-core.js` (shared rules), `main/patterns/` (`local-repository.js`,
-     `pattern-service.js`, `ipc.js`). Patterns live in `<userData>/patterns.json`; the old
+   - Done: `shared/pattern-core.ts` (shared rules), `main/patterns/` (`local-repository.ts`,
+     `pattern-service.ts`, `ipc.ts`). Patterns live in `<userData>/patterns.json`; the old
      `localStorage` key is kept as a backup. The selected pattern stays in `localStorage`
      (UI state only).
 5. **Tools work on patterns, not on the UI.** No "click a cell" tools.
    - `list_patterns`, `get_pattern`
    - `create_pattern({ name, bpm, beats, spb, bars })`
    - `update_pattern`, `delete_pattern`
-   - `play_pattern({ id, bpm?, loop? })`, `stop_playback`
    - `update_pattern` requires the `revision` the agent last read.
-   - Tools live in `main/mcp/server.js`; play / stop go to the renderer through
-     `main/player.js` (request / reply over IPC) and open the Drum Editor.
+   - Tools live in `main/mcp/server.ts`.
+   - No playback tools. `play_pattern` and `stop_playback` existed until 1.2 and were removed:
+     people start and stop playback themselves, so the tools only added a renderer round trip.
    - Changes made by an agent are broadcast to the renderer, which refreshes the open editor.
    - A resource documents the pattern format (`.` empty, `x` normal, `X` accent, `g` ghost;
      sticking `.`, `R`, `L`) so the agent can write it directly.
@@ -76,13 +76,13 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
      of the file stays byte for byte.
    - Status per agent: connected, points to an old Tikitaka location (app moved → Reconnect),
      not connected, not found on this Mac (sorted last).
-   - Code: `main/agents/clients.js` (readers / writers), `main/agents/ipc.js`, `src/agents.js`.
-   - User-facing texts (status, per-agent hints, errors) are translated in the renderer (`src/i18n.js`); the main process returns status values and error codes such as `invalid_json`.
+   - Code: `main/agents/clients.ts` (readers / writers), `main/agents/ipc.ts`, `src/features/settings/AgentsPanel.tsx`.
+   - User-facing texts (status, per-agent hints, errors) are translated in the renderer (`src/i18n/dictionary.ts`); the main process returns status values and error codes such as `invalid_json`.
    - `TIKITAKA_AGENT_HOME` replaces the home folder for all agent config paths (testing only).
 7. **Later, with a cloud backend: remote MCP.** A hosted MCP endpoint with OAuth next to the
    backend, reusing the same tool module with a different transport. Users then only add a URL,
-   and patterns follow the account across devices. The local bridge stays for live actions
-   such as play / stop.
+   and patterns follow the account across devices. The local bridge stays for using Tikitaka
+   without an account.
 
 ## Known limits of the pattern format
 
@@ -103,11 +103,12 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
 }
 ```
 
-From source: `"command": "node", "args": ["<repo>/main/mcp/bridge.js"]` while `npm start` is running.
+From source: `"command": "node", "args": ["<repo>/out/main/mcp/bridge.js"]` while `npm start` is running
+(the bridge is compiled from `main/mcp/bridge.ts`; the packaged path stays `app.asar/main/mcp/bridge.js`).
 
 ## Plan
 
 1. Done: extract `PatternService` + `LocalRepository`, move storage out of the renderer, migrate `localStorage`.
-2. Done: tool module + `Tikitaka --mcp` stdio bridge + Unix socket in the main process, including play / stop.
+2. Done: tool module + `Tikitaka --mcp` stdio bridge + Unix socket in the main process (play / stop removed after 1.2).
 3. Done: "Connect agents" screen (Claude Desktop, Claude Code first).
 4. Later: backend, `CloudRepository`, remote MCP.
