@@ -8,9 +8,9 @@ function readUi(): IEditorUi {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(UI_KEY) ?? 'null');
     const s = isRecord(saved) ? saved : {};
-    return { sideHidden: s.sideHidden === true, cursor: s.cursor !== false };
+    return { sideHidden: s.sideHidden === true, cursor: s.cursor !== false, countIn: s.countIn === true };
   } catch {
-    return { sideHidden: false, cursor: true };
+    return { sideHidden: false, cursor: true, countIn: false };
   }
 }
 

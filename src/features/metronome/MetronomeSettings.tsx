@@ -1,6 +1,6 @@
 import { useI18n } from '../../i18n/I18nProvider';
 import { metronomeSettings } from './metronome-settings';
-import { activeClass } from '../../ui/active-class';
+import { clsx } from 'clsx';
 import type { TKey } from '../../i18n/i18n.types';
 import type { TSound } from '../../audio/audio.types';
 import type { IMetronomeSettings } from './metronome.types';
@@ -23,17 +23,17 @@ export function MetronomeSettings({ settings }: { settings: IMetronomeSettings }
 
       <h3>{t('metro.beats')}</h3>
       <div className="squares">
-        {BEATS.map((n) => <button key={n} className={activeClass(settings.beats === n)} onClick={() => metronomeSettings.setBeats(n)}>{n}</button>)}
+        {BEATS.map((n) => <button key={n} className={clsx({ active: settings.beats === n })} onClick={() => metronomeSettings.setBeats(n)}>{n}</button>)}
       </div>
 
       <h3>{t('metro.subdivision')}</h3>
       <div className="squares">
-        {SUBS.map((n) => <button key={n} className={activeClass(settings.sub === n)} onClick={() => metronomeSettings.setSub(n)}>{n}</button>)}
+        {SUBS.map((n) => <button key={n} className={clsx({ active: settings.sub === n })} onClick={() => metronomeSettings.setSub(n)}>{n}</button>)}
       </div>
 
       <h3>{t('metro.soundStyle')}</h3>
       <div className="pills">
-        {SOUNDS.map((s) => <button key={s.value} className={activeClass(settings.sound === s.value)} onClick={() => metronomeSettings.setSound(s.value)}>{t(s.label)}</button>)}
+        {SOUNDS.map((s) => <button key={s.value} className={clsx({ active: settings.sound === s.value })} onClick={() => metronomeSettings.setSound(s.value)}>{t(s.label)}</button>)}
       </div>
 
       <h3>{t('metro.volume')}</h3>

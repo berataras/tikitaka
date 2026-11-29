@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isArray, isRecord } from '../../../shared/pattern-core';
 import { errorMessage } from '../../../shared/errors';
@@ -88,7 +89,7 @@ export function AgentsPanel({ open }: { open: boolean }) {
                 </button>
               )}
             </div>
-            <span className={'agent-state' + (agent.status === 'connected' ? ' ok' : '') + (agent.status === 'error' || agent.status === 'outdated' ? ' bad' : '')}>
+            <span className={clsx('agent-state', { ok: agent.status === 'connected', bad: agent.status === 'error' || agent.status === 'outdated' })}>
               {stateText(agent)}
             </span>
             <span className="agent-file">{agent.file}</span>

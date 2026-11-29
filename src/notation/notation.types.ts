@@ -10,6 +10,7 @@ export interface INotationInput {
 export interface INotationOptions {
   firstMeasure?: number;
   noEnd?: boolean;
+  fit?: boolean;
 }
 
 export interface INotationStep {

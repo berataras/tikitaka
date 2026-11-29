@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { SidebarShowIcon } from './icons';
@@ -46,7 +47,7 @@ export function EditorHeader({ name, canUndo, canRedo, onShowSide, onRename, onA
         <button title={t('editor.undoTitle')} disabled={!canUndo} onClick={onUndo}>{t('editor.undo')}</button>
         <button title={t('editor.redoTitle')} disabled={!canRedo} onClick={onRedo}>{t('editor.redo')}</button>
         <button onClick={onClear}>{t('editor.clear')}</button>
-        <button className={'danger' + (confirm ? ' confirm' : '')} onClick={remove}>{t(confirm ? 'editor.deleteConfirm' : 'editor.delete')}</button>
+        <button className={clsx('danger', { confirm })} onClick={remove}>{t(confirm ? 'editor.deleteConfirm' : 'editor.delete')}</button>
       </div>
     </header>
   );

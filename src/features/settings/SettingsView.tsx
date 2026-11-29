@@ -1,6 +1,6 @@
 import { useI18n } from '../../i18n/I18nProvider';
 import { AgentsPanel } from './AgentsPanel';
-import { activeClass } from '../../ui/active-class';
+import { clsx } from 'clsx';
 import type { TLang } from '../../i18n/i18n.types';
 
 const LANGS: { value: TLang; label: string }[] = [
@@ -21,7 +21,7 @@ export function SettingsView({ open }: { open: boolean }) {
           <p className="hint">{t('settings.languageHint')}</p>
           <div className="pills">
             {LANGS.map((l) => (
-              <button key={l.value} className={activeClass(l.value === lang)} onClick={() => setLang(l.value)}>{l.label}</button>
+              <button key={l.value} className={clsx({ active: l.value === lang })} onClick={() => setLang(l.value)}>{l.label}</button>
             ))}
           </div>
         </div>

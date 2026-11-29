@@ -51,8 +51,8 @@ Parent card: [Tikitaka](../index.md)
 
 ## Parts
 - `EditorView` wires everything: current pattern (`patternStore` active item), undo, playback. `useEditorUi` keeps the saved UI preferences and `useEditorShortcuts` the keyboard (Space, ⌘Z / ⇧⌘Z / ⌘Y, Escape).
-- `PatternList` (sidebar), `EditorHeader` (name, arrange, undo / redo, clear, delete with confirm), `Transport` (play, tempo, beats, division, loop / click, notation / cursor).
-- `StepGrid` with one memoised `GridBar` per bar; `Notation` (VexFlow, cursor, seek, expand); `ArrangeModal` (cards with drag and drop).
+- `PatternList` (sidebar), `EditorHeader` (name, arrange, undo / redo, clear, delete with confirm), `Transport` (play, tempo, beats and division selects, loop / click / 3-second count-in, notation / cursor). With count-in on, play shows 3, 2, 1 on the play button (a `setTimeout` chain in `usePatternPlayback`) and then starts; pressing play or stop again, seeking or leaving the editor cancels the count.
+- `StepGrid` with one memoised `GridBar` per bar; `Notation` (VexFlow, cursor, seek, expand); `ArrangeModal` (a Base UI `Dialog` that stays mounted and opens with the `open` prop, so focus is trapped and returns to the Arrange button; cards are a dnd kit sortable grid that works with the pointer and the keyboard (Space, arrows, Escape cancels the drag without closing the window). The ◀ ▶ buttons move a card with a short FLIP animation, skipped under reduced motion; the popup lets arrow keys through with `preventBaseUIHandler` so the keyboard sensor sees them). Each card draws its notation only once it scrolls into view, and bars wider than a card (`firstBarWidth` above 560 px) take a full row and are scaled to fit (`renderNotation` option `fit`).
 - `pattern-edits.ts`: pure, immutable pattern changes (beats, division remap, cells, sticking, bar actions, move, add, clear).
 
 ## Flow and contract
@@ -65,7 +65,7 @@ Parent card: [Tikitaka](../index.md)
 ## Rules to keep
 - Patterns are immutable in the renderer: every edit returns new objects. Undo snapshots keep references to `{ beats, spb, bars }`, so never mutate bars in place.
 - Playback must never scroll `.pe-scroll` vertically. Only `StepGrid.revealBar` scrolls the grid horizontally, while playing or after a seek. `.pe-scroll` keeps `overflow-x: hidden`; notation width is computed from the padded content box.
-- UI preferences (`sideHidden`, `cursor`) live in `localStorage['tikitaka-editor-ui']`. Expanded notation (`.pe-main.notation-only`) is not saved and resets when the editor closes.
+- UI preferences (`sideHidden`, `cursor`, `countIn`) live in `localStorage['tikitaka-editor-ui']`. Expanded notation (`.pe-main.notation-only`) is not saved and resets when the editor closes.
 
 ## Links
 - [Patterns](../patterns/index.md)

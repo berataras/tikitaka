@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { useI18n } from '../../i18n/I18nProvider';
 import { SidebarHideIcon } from './icons';
 import type { IPatternListProps } from './editor.types';
@@ -15,7 +16,7 @@ export function PatternList({ items, activeId, onSelect, onNew, onDuplicate, onH
         {items.map((p) => {
           const bars = p.bars.length > 1 ? t('editor.barsMany', { n: p.bars.length }) : t('editor.barsOne');
           return (
-            <button key={p.id} className={'pe-item' + (p.id === activeId ? ' active' : '')} onClick={() => onSelect(p)}>
+            <button key={p.id} className={clsx('pe-item', { active: p.id === activeId })} onClick={() => onSelect(p)}>
               <span>{p.name}</span>
               <small>{t('editor.listInfo', { beats: p.beats, bars, bpm: p.bpm })}</small>
             </button>

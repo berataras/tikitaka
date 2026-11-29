@@ -91,13 +91,19 @@ function buildVoice({ bar, keys, spb, beats, barIdx, up, sticking, emptyBar }: I
   return parts;
 }
 
+const HEAD = 78;
+const stepsWidth = (n: number, spb: number) => Math.max(170, n * (spb >= 4 ? 24 : 34) + 30);
+
+export const firstBarWidth = (beats: number, spb: number) => stepsWidth(beats * spb, spb) + HEAD;
+
 export function renderNotation(el: HTMLDivElement, p: INotationInput, opts: INotationOptions = {}): INotationStep[] {
   el.innerHTML = '';
   const cs = getComputedStyle(el);
-  const W = Math.max(300, el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
   const n = p.beats * p.spb;
-  const head = 78;
-  const barW = (first: boolean) => Math.min(W - 10, Math.max(170, n * (p.spb >= 4 ? 24 : 34) + 30) + (first ? head : 0));
+  const natural = stepsWidth(n, p.spb);
+  const room = Math.max(300, el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+  const W = opts.fit ? Math.max(room, natural + HEAD + 10) : room;
+  const barW = (first: boolean) => Math.min(W - 10, natural + (first ? HEAD : 0));
   const lines: ILayoutBar[][] = [];
   let x = 0;
   p.bars.forEach((_bar, i) => {
@@ -110,7 +116,14 @@ export function renderNotation(el: HTMLDivElement, p: INotationInput, opts: INot
   });
   const LH = 150, TOP = 40;
   const renderer = new Renderer(el, Renderer.Backends.SVG);
-  renderer.resize(W, lines.length * LH + 30);
+  const H = lines.length * LH + 30;
+  renderer.resize(W, H);
+  const svg = el.querySelector('svg');
+  if (opts.fit && W > room && svg) {
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.style.width = '100%';
+    svg.style.height = 'auto';
+  }
   const ctx = renderer.getContext();
   ctx.setFillStyle(INK); ctx.setStrokeStyle(INK);
 

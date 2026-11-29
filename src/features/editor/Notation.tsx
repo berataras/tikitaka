@@ -29,8 +29,7 @@ export function Notation({ pattern, version, visible, expanded, cursorOn, playhe
       requestAnimationFrame(() => { cursor.style.transition = ''; });
       cursorLine.current = pos.line;
     }
-    cursor.style.left = sr.left - wr.left + pos.x + 'px';
-    cursor.style.top = sr.top - wr.top + pos.top + 'px';
+    cursor.style.transform = `translate(${sr.left - wr.left + pos.x}px, ${sr.top - wr.top + pos.top}px)`;
     cursor.style.height = pos.bottom - pos.top + 'px';
     cursor.hidden = false;
   }, [latest]);

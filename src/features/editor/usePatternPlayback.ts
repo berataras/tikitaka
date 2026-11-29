@@ -5,15 +5,26 @@ import { useLatest } from '../../hooks/useLatest';
 import type { IGrooveStep } from '../../audio/audio.types';
 import type { IPlaybackOptions } from './editor.types';
 
-export function usePatternPlayback({ cur, loop, clickOn, open }: IPlaybackOptions) {
+const COUNT_IN = 3;
+
+export function usePatternPlayback({ cur, loop, clickOn, countIn, open }: IPlaybackOptions) {
   const [playing, setPlaying] = useState(false);
+  const [countdown, setCountdown] = useState(0);
+  const countTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [playhead, setPlayhead] = useState(-1);
   const playingRef = useRef(false);
   const startStep = useRef(0);
   const queue = useRef<IGrooveStep[]>([]);
   const latest = useLatest({ cur, loop, clickOn });
 
+  const cancelCount = useCallback(() => {
+    clearTimeout(countTimer.current);
+    countTimer.current = undefined;
+    setCountdown(0);
+  }, []);
+
   const stopPlay = useCallback(() => {
+    cancelCount();
     if (!playingRef.current) return;
     playingRef.current = false;
     setPlaying(false);
@@ -23,7 +34,7 @@ export function usePatternPlayback({ cur, loop, clickOn, open }: IPlaybackOption
     engine.onPatternEnd = null;
     queue.current = [];
     setPlayhead(startStep.current > 0 ? startStep.current : -1);
-  }, []);
+  }, [cancelCount]);
 
   const startPlay = useCallback(() => {
     const { cur: p, loop: lp, clickOn: click } = latest.current;
@@ -43,7 +54,22 @@ export function usePatternPlayback({ cur, loop, clickOn, open }: IPlaybackOption
     engine.start({ grooveStep: startStep.current });
   }, [stopPlay, latest]);
 
-  const toggle = useCallback(() => (playingRef.current ? stopPlay() : startPlay()), [startPlay, stopPlay]);
+  const startCount = useCallback(() => {
+    const tick = (n: number) => {
+      if (n === 0) { cancelCount(); startPlay(); return; }
+      setCountdown(n);
+      countTimer.current = setTimeout(() => tick(n - 1), 1000);
+    };
+    tick(COUNT_IN);
+  }, [cancelCount, startPlay]);
+
+  const toggle = useCallback(() => {
+    if (playingRef.current || countTimer.current) stopPlay();
+    else if (countIn) startCount();
+    else startPlay();
+  }, [countIn, startCount, startPlay, stopPlay]);
+
+  useEffect(() => () => clearTimeout(countTimer.current), []);
 
   const seek = useCallback((step: number) => {
     if (step < 0) return false;
@@ -80,5 +106,5 @@ export function usePatternPlayback({ cur, loop, clickOn, open }: IPlaybackOption
     return () => cancelAnimationFrame(raf);
   }, [open, playing]);
 
-  return { playing, playhead, startPlay, stopPlay, toggle, seek, rewind };
+  return { playing, countdown, playhead, startPlay, stopPlay, toggle, seek, rewind };
 }

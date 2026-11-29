@@ -5,7 +5,7 @@ import { MY_PATTERNS, toGroove } from '../../patterns/pattern-groove';
 import { usePatterns } from '../../patterns/pattern-store';
 import { GENRES, GROOVES } from './grooves';
 import { metronomeSettings } from './metronome-settings';
-import { activeClass } from '../../ui/active-class';
+import { clsx } from 'clsx';
 import type { IBackingGrooveProps } from './metronome.types';
 
 const CHIPS = [...GENRES, MY_PATTERNS];
@@ -39,10 +39,10 @@ export function BackingGroove({ settings, editorOpen }: IBackingGrooveProps) {
         <h3>{t('metro.backingGroove')}</h3>
         <label className="switch"><input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} /><span /></label>
       </div>
-      <div className={'groove-box' + (on ? '' : ' off')}>
+      <div className={clsx('groove-box', { off: !on })}>
         <div className="chips">
           {CHIPS.map((name) => (
-            <button key={name} className={activeClass(genre === name)} onClick={() => { metronomeSettings.setGenre(name); setOn(true); }}>{label(name)}</button>
+            <button key={name} className={clsx({ active: genre === name })} onClick={() => { metronomeSettings.setGenre(name); setOn(true); }}>{label(name)}</button>
           ))}
         </div>
         <div className="player">

@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react';
 import { INSTRUMENTS, isInstrumentKey } from '../../../shared/pattern-core';
 import { LEVELS, engine } from '../../audio/metronome-engine';
@@ -6,10 +7,10 @@ import { withSticking, withTrackStep } from './pattern-edits';
 import type { ICell, IGridBarProps, IPaint, IStepGridProps } from './editor.types';
 
 const COUNT: Record<number, string[]> = { 2: ['', '&'], 3: ['', '&', 'a'], 4: ['', 'e', '&', 'a'], 6: ['', '·', '·', '&', '·', '·'] };
-const cellClass = (c: string) => (c === 'x' ? ' lv-x' : c === 'X' ? ' lv-X' : c === 'g' ? ' lv-g' : '');
+const cellClass = (c: string) => (c === 'x' || c === 'X' || c === 'g' ? `lv-${c}` : '');
 
 const GridBar = memo(function GridBar({ bar, index, stepCount, spb, playhead, canDelete, t, onAction }: IGridBarProps) {
-  const stepCls = (step: number) => 'c' + (step % spb === 0 ? ' down' : '') + (step % spb === 0 && step ? ' bs' : '') + (step === playhead ? ' ph' : '');
+  const stepCls = (step: number) => clsx('c', { down: step % spb === 0, bs: step % spb === 0 && step > 0, ph: step === playhead });
   const steps = [...Array(stepCount).keys()];
 
   return (
@@ -25,12 +26,12 @@ const GridBar = memo(function GridBar({ bar, index, stepCount, spb, playhead, ca
       </div>
       <div className="pe-row" data-k="sticking">
         {steps.map((step) => (
-          <div key={step} className={stepCls(step) + ' st'} data-b={index} data-s={step}>{bar.sticking[step] === '.' ? '' : bar.sticking[step]}</div>
+          <div key={step} className={clsx(stepCls(step), 'st')} data-b={index} data-s={step}>{bar.sticking[step] === '.' ? '' : bar.sticking[step]}</div>
         ))}
       </div>
       {INSTRUMENTS.map(({ key }) => (
         <div key={key} className="pe-row" data-k={key}>
-          {steps.map((step) => <div key={step} className={stepCls(step) + cellClass(bar.tracks[key][step])} data-b={index} data-s={step} />)}
+          {steps.map((step) => <div key={step} className={clsx(stepCls(step), cellClass(bar.tracks[key][step]))} data-b={index} data-s={step} />)}
         </div>
       ))}
     </div>

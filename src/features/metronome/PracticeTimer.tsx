@@ -1,5 +1,5 @@
 import { useI18n } from '../../i18n/I18nProvider';
-import { activeClass } from '../../ui/active-class';
+import { clsx } from 'clsx';
 import type { usePracticeTimer } from './usePracticeTimer';
 
 const MINUTES = [1, 3, 5, 10];
@@ -15,7 +15,7 @@ export function PracticeTimer({ timer }: { timer: ReturnType<typeof usePracticeT
       </div>
       <div className="pills">
         {MINUTES.map((m) => (
-          <button key={m} className={activeClass(timer.pick === m)} onClick={() => timer.choose(m)}>{t('metro.minutes', { n: m })}</button>
+          <button key={m} className={clsx({ active: timer.pick === m })} onClick={() => timer.choose(m)}>{t('metro.minutes', { n: m })}</button>
         ))}
       </div>
     </div>

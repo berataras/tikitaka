@@ -41,7 +41,7 @@ Open the DMG and drag **Tikitaka** into **Applications**.
 - **Expand** the notation (icon at its top right, Esc to go back) to hide the grid and read the whole pattern
 - Hide the pattern sidebar with the panel icon for more room; scrolling stays where you put it while playing
 - **Arrange bars** window: every bar shown as notation; drag to reorder, move earlier / later, duplicate or delete
-- Play once or loop, optional metronome click, live playhead, undo / redo
+- Play once or loop, optional metronome click, optional 3-second count-in before playback starts, live playhead, undo / redo
 - **Pattern library**: create, duplicate, rename and delete patterns; saved patterns also appear under **My Patterns** in Backing Groove
 
 ### Sounds
@@ -127,7 +127,12 @@ docs/            Screenshots, agent integration notes, project map (docs/map/ind
 AGENTS.md        Working instructions for AI coding agents
 ```
 
+## License
+
+Tikitaka is free to download and use for anything, including lessons, rehearsals and other paid work. The source is available under the [PolyForm Shield License 1.0.0](LICENSE.md): you may read, change and share it, but you may not use it to build or sell a product that competes with Tikitaka. Third-party components keep their own licenses (see Credits).
+
 ## Credits
 
 The [Archivo](https://github.com/Omnibus-Type/Archivo) font is used under the SIL Open Font License; see `src/public/licenses/ARCHIVO-LICENSE`.
 Drum notation is drawn with [VexFlow](https://github.com/0xfe/vexflow) 4.2.5 (MIT License); see `src/public/licenses/VEXFLOW-LICENSE`.
+The bar arranger uses [Base UI](https://base-ui.com) (dialog) and [dnd kit](https://dndkit.com) (drag and drop), and class names are built with [clsx](https://github.com/lukeed/clsx), all MIT License; see `BASE-UI-LICENSE`, `DND-KIT-LICENSE` and `CLSX-LICENSE` in `src/public/licenses/`.

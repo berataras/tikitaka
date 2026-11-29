@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { DIVISIONS, LIMITS } from '../../../shared/pattern-core';
 import { useI18n } from '../../i18n/I18nProvider';
-import { PlayIcon, StopIcon } from './icons';
-import { activeClass } from '../../ui/active-class';
+import { CountInIcon, PlayIcon, StopIcon } from './icons';
+import { clsx } from 'clsx';
 import { useLatest } from '../../hooks/useLatest';
 import type { ITransportProps } from './editor.types';
 
@@ -11,7 +11,7 @@ const BEATS = Array.from({ length: MAX_BEATS - MIN_BEATS + 1 }, (_, i) => MIN_BE
 
 
 export function Transport(props: ITransportProps) {
-  const { playing, bpm, beats, spb, loop, clickOn, showNotation, cursorOn, onTogglePlay, onBpm, onBeats, onDivision, onLoop, onClick, onNotation, onCursor } = props;
+  const { playing, countdown, countIn, bpm, beats, spb, loop, clickOn, showNotation, cursorOn, onTogglePlay, onCountIn, onBpm, onBeats, onDivision, onLoop, onClick, onNotation, onCursor } = props;
   const { t } = useI18n();
   const bpmRef = useRef<HTMLInputElement>(null);
   const [bpmText, setBpmText] = useState(String(bpm));
@@ -37,9 +37,8 @@ export function Transport(props: ITransportProps) {
 
   return (
     <div className="pe-transport">
-      <button className={'pe-play' + (playing ? ' on' : '')} aria-label={t('editor.playStop')} onClick={onTogglePlay}>
-        <PlayIcon className="i-play" />
-        <StopIcon className="i-stop" />
+      <button className={clsx('pe-play', { on: playing, counting: countdown > 0 })} aria-label={t('editor.playStop')} onClick={onTogglePlay}>
+        {countdown > 0 ? <span className="pe-count-num" aria-live="assertive">{countdown}</span> : <><PlayIcon className="i-play" /><StopIcon className="i-stop" /></>}
       </button>
       <div className="pe-field">
         <label>{t('editor.tempo')}</label>
@@ -59,28 +58,41 @@ export function Transport(props: ITransportProps) {
       </div>
       <div className="pe-field">
         <label>{t('editor.beatsPerBar')}</label>
-        <select value={beats} onChange={(e) => onBeats(+e.target.value)}>
-          {BEATS.map((n) => <option key={n} value={n}>{n}</option>)}
-        </select>
+        <span className="pe-select">
+          <select value={beats} onChange={(e) => onBeats(+e.target.value)}>
+            {BEATS.map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </span>
       </div>
       <div className="pe-field">
         <label>{t('editor.division')}</label>
-        <div className="pills small">
-          {DIVISIONS.map((d) => <button key={d.spb} className={activeClass(d.spb === spb)} onClick={() => onDivision(d.spb)}>{t(`division.${d.spb}`)}</button>)}
-        </div>
+        <span className="pe-select">
+          <select
+            value={spb}
+            onChange={(e) => {
+              const d = DIVISIONS.find((x) => String(x.spb) === e.target.value);
+              if (d) onDivision(d.spb);
+            }}
+          >
+            {DIVISIONS.map((d) => <option key={d.spb} value={d.spb}>{t(`division.${d.spb}`)}</option>)}
+          </select>
+        </span>
       </div>
       <div className="pe-field">
         <label>{t('editor.playback')}</label>
         <div className="pills small">
-          <button className={activeClass(loop)} onClick={onLoop}>{t('editor.loop')}</button>
-          <button className={activeClass(clickOn)} onClick={onClick}>{t('editor.click')}</button>
+          <button className={clsx({ active: loop })} onClick={onLoop}>{t('editor.loop')}</button>
+          <button className={clsx({ active: clickOn })} onClick={onClick}>{t('editor.click')}</button>
+          <button className={clsx('pe-count-in', { active: countIn })} title={t('editor.countIn')} aria-label={t('editor.countIn')} aria-pressed={countIn} onClick={onCountIn}>
+            <CountInIcon />
+          </button>
         </div>
       </div>
       <div className="pe-field">
         <label>{t('editor.view')}</label>
         <div className="pills small">
-          <button className={activeClass(showNotation)} onClick={onNotation}>{t('editor.notation')}</button>
-          <button className={activeClass(cursorOn)} onClick={onCursor}>{t('editor.cursor')}</button>
+          <button className={clsx({ active: showNotation })} onClick={onNotation}>{t('editor.notation')}</button>
+          <button className={clsx({ active: cursorOn })} onClick={onCursor}>{t('editor.cursor')}</button>
         </div>
       </div>
     </div>

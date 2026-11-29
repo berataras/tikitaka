@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { engine } from '../../audio/metronome-engine';
 import { useI18n } from '../../i18n/I18nProvider';
@@ -33,7 +34,7 @@ export function EditorView({ open }: { open: boolean }) {
   const [notationVersion, refreshNotation] = useReducer((n: number) => n + 1, 0);
   const { ui, updateUi } = useEditorUi(refreshNotation);
   const history = usePatternHistory();
-  const playback = usePatternPlayback({ cur, loop, clickOn, open });
+  const playback = usePatternPlayback({ cur, loop, clickOn, countIn: ui.countIn, open });
   const gridRef = useRef<IStepGridHandle>(null);
   const tRef = useLatest(t);
   const openRef = useLatest(open);
@@ -146,10 +147,10 @@ export function EditorView({ open }: { open: boolean }) {
   const closeArrange = useCallback(() => setArrangeOpen(false), []);
   const collapse = useCallback(() => setExpanded(false), []);
 
-  useEditorShortcuts({ open, arrangeOpen, expanded, onTogglePlay: togglePlay, onUndo: undo, onRedo: redo, onCloseArrange: closeArrange, onCollapse: collapse });
+  useEditorShortcuts({ open, arrangeOpen, expanded, onTogglePlay: togglePlay, onUndo: undo, onRedo: redo, onCollapse: collapse });
 
   return (
-    <section className={'editor' + (ui.sideHidden ? ' side-hidden' : '')} hidden={!open}>
+    <section className={clsx('editor', { 'side-hidden': ui.sideHidden })} hidden={!open}>
       {cur && (
         <>
           <PatternList
@@ -161,7 +162,7 @@ export function EditorView({ open }: { open: boolean }) {
             onHide={() => updateUi({ sideHidden: true })}
           />
 
-          <div className={'pe-main' + (expanded ? ' notation-only' : '')}>
+          <div className={clsx('pe-main', { 'notation-only': expanded })}>
             <EditorHeader
               key={cur.id}
               name={cur.name}
@@ -178,6 +179,8 @@ export function EditorView({ open }: { open: boolean }) {
 
             <Transport
               playing={playback.playing}
+              countdown={playback.countdown}
+              countIn={ui.countIn}
               bpm={bpm}
               beats={cur.beats}
               spb={cur.spb}
@@ -186,6 +189,7 @@ export function EditorView({ open }: { open: boolean }) {
               showNotation={showNotation}
               cursorOn={ui.cursor}
               onTogglePlay={togglePlay}
+              onCountIn={() => updateUi({ countIn: !ui.countIn })}
               onBpm={setPatternBpm}
               onBeats={(beats) => edit((p) => (beats === p.beats ? null : withBeats(p, beats)))}
               onDivision={(spb) => edit((p) => (spb === p.spb ? null : withDivision(p, spb)))}
@@ -228,9 +232,7 @@ export function EditorView({ open }: { open: boolean }) {
             </div>
           </div>
 
-          {arrangeOpen && (
-            <ArrangeModal pattern={cur} onMove={moveBar} onDup={dupBar} onDel={delBar} onClose={closeArrange} />
-          )}
+          <ArrangeModal open={arrangeOpen} pattern={cur} onMove={moveBar} onDup={dupBar} onDel={delBar} onClose={closeArrange} />
         </>
       )}
     </section>

@@ -3,7 +3,7 @@ import { useI18n } from './i18n/I18nProvider';
 import { MetronomeView } from './features/metronome/MetronomeView';
 import { EditorView } from './features/editor/EditorView';
 import { SettingsView } from './features/settings/SettingsView';
-import { activeClass } from './ui/active-class';
+import { clsx } from 'clsx';
 import type { TView } from './app.types';
 
 const ORDER: TView[] = ['metronome', 'editor', 'settings'];
@@ -46,7 +46,7 @@ export function App() {
       <div className="drag-bar" />
       <nav className="app-tabs">
         {ORDER.map((v) => (
-          <button key={v} className={activeClass(v === view)} onClick={() => setView(v)}>{t(`tabs.${v}`)}</button>
+          <button key={v} className={clsx({ active: v === view })} onClick={() => setView(v)}>{t(`tabs.${v}`)}</button>
         ))}
       </nav>
       <MetronomeView view={view} onOpenEditor={() => setView('editor')} />

@@ -9,6 +9,7 @@ export type TRowKey = TInstrumentKey | 'sticking';
 export interface IEditorUi {
   sideHidden: boolean;
   cursor: boolean;
+  countIn: boolean;
 }
 
 export interface ICell {
@@ -27,15 +28,11 @@ export interface IStepGridHandle {
   scrollToEnd: () => void;
 }
 
-export interface IDropTarget {
-  i: number;
-  before: boolean;
-}
-
 export interface IPlaybackOptions {
   cur: IPattern | null;
   loop: boolean;
   clickOn: boolean;
+  countIn: boolean;
   open: boolean;
 }
 
@@ -64,6 +61,8 @@ export interface IStepGridProps {
 
 export interface ITransportProps {
   playing: boolean;
+  countdown: number;
+  countIn: boolean;
   bpm: number;
   beats: number;
   spb: number;
@@ -72,6 +71,7 @@ export interface ITransportProps {
   showNotation: boolean;
   cursorOn: boolean;
   onTogglePlay: () => void;
+  onCountIn: () => void;
   onBpm: (bpm: number) => number;
   onBeats: (beats: number) => void;
   onDivision: (spb: number) => void;
@@ -100,14 +100,19 @@ export interface IArrangeCardProps {
   last: number;
   beats: number;
   spb: number;
-  drop: 'before' | 'after' | null;
-  dragging: boolean;
   onMove: (from: number, to: number) => void;
   onDup: (i: number) => void;
   onDel: (i: number) => void;
 }
 
+export interface IPendingMove {
+  from: number;
+  to: number;
+  rects: DOMRect[];
+}
+
 export interface IArrangeModalProps {
+  open: boolean;
   pattern: IPattern;
   onMove: (from: number, to: number) => void;
   onDup: (i: number) => void;
@@ -142,6 +147,5 @@ export interface IEditorShortcuts {
   onTogglePlay: () => void;
   onUndo: () => void;
   onRedo: () => void;
-  onCloseArrange: () => void;
   onCollapse: () => void;
 }

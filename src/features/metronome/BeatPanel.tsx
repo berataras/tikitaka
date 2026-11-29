@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { engine } from '../../audio/metronome-engine';
 import { useI18n } from '../../i18n/I18nProvider';
 import { metronomeSettings } from './metronome-settings';
-import { activeClass } from '../../ui/active-class';
+import { clsx } from 'clsx';
 import { useLatest } from '../../hooks/useLatest';
 import type { ITick } from '../../audio/audio.types';
 import type { IMetronomeSettings } from './metronome.types';
@@ -53,11 +53,11 @@ export function BeatPanel({ settings }: { settings: IMetronomeSettings }) {
   return (
     <>
       <div className="view-toggle">
-        <button className={activeClass(view === 'bars')} onClick={() => metronomeSettings.setView('bars')}>{t('metro.bars')}</button>
-        <button className={activeClass(view === 'numbers')} onClick={() => metronomeSettings.setView('numbers')}>{t('metro.numbers')}</button>
+        <button className={clsx({ active: view === 'bars' })} onClick={() => metronomeSettings.setView('bars')}>{t('metro.bars')}</button>
+        <button className={clsx({ active: view === 'numbers' })} onClick={() => metronomeSettings.setView('numbers')}>{t('metro.numbers')}</button>
       </div>
 
-      <div className={'beat-panel' + (view === 'numbers' ? ' numbers' : '')}>
+      <div className={clsx('beat-panel', { numbers: view === 'numbers' })}>
         <div className="beats" ref={beatsRef}>
           {Array.from({ length: beats }, (_, i) => (
             <div key={i} className="beat" data-s={beatStates[i]} onClick={() => metronomeSettings.cycleBeat(i)}>
