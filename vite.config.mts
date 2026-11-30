@@ -5,6 +5,7 @@ import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const DEV_PORT = 5173;
+const API_URL = process.env.VITE_API_URL || 'https://api.usetikitaka.com';
 
 function stripCsp(): Plugin {
   return {
@@ -34,7 +35,9 @@ function webEntry(): Plugin {
     name: 'tikitaka-web-entry',
     transformIndexHtml: {
       order: 'pre',
-      handler: (html) => html.replace('src="./main.tsx"', 'src="./web/main.tsx"'),
+      handler: (html) => html
+        .replace('src="./main.tsx"', 'src="./web/main.tsx"')
+        .replace("script-src 'self';", `script-src 'self'; connect-src 'self' ${API_URL};`),
     },
   };
 }
@@ -45,6 +48,7 @@ export default defineConfig(({ mode }) => {
     root: 'src',
     base: web ? '/app/' : './',
     plugins: [react(), stripCsp(), launchElectron(), ...(web ? [webEntry()] : [])],
+    define: web ? { 'import.meta.env.VITE_API_URL': JSON.stringify(API_URL) } : {},
     server: { port: DEV_PORT, strictPort: true },
     build: {
       outDir: web ? process.env.TIKITAKA_WEB_OUT || '../out/web' : '../out/renderer',

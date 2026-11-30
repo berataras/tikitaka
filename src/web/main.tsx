@@ -6,6 +6,7 @@ import { createBrowserCacheStore } from './web-cache';
 import type { IWebApi } from '../../shared/ipc.types';
 
 const SIGN_IN = '/sign-in';
+const API_URL = import.meta.env.VITE_API_URL;
 
 const goSignIn = () => { location.replace(SIGN_IN); };
 
@@ -20,7 +21,7 @@ function showError() {
 
 async function boot() {
   document.documentElement.classList.add('platform-web');
-  const client = createApiClient({ baseUrl: '' });
+  const client = createApiClient({ baseUrl: API_URL });
   let user;
   try {
     user = await client.me();
@@ -67,7 +68,7 @@ async function boot() {
       onChange: (fn) => repo.onState(fn),
     },
     tokens: {
-      mcpUrl: `${location.origin}/api/mcp`,
+      mcpUrl: `${API_URL}/mcp`,
       list: () => client.listTokens(),
       create: (name) => client.createToken(name),
       revoke: (id) => client.revokeToken(id),

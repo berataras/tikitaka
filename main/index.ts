@@ -11,7 +11,7 @@ import { registerAccountIpc } from './account/ipc';
 import type { IMainWindow, IMcpSocket } from './main.types';
 
 const DEV_URL = process.env.TIKITAKA_DEV_URL;
-const API_URL = process.env.TIKITAKA_API_URL || 'https://app.usetikitaka.com';
+const API_URL = process.env.TIKITAKA_API_URL || 'https://api.usetikitaka.com';
 const icon = () => path.join(app.getAppPath(), 'build', 'icon.png');
 
 let mainWindow: IMainWindow | null = null;

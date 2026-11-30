@@ -48,28 +48,28 @@ export function createApiClient({ baseUrl, token }: IApiClientOptions): IApiClie
   }
 
   return {
-    me: async () => toUser(await request('GET', '/api/me')),
-    listPatterns: async () => toPatterns(await request('GET', '/api/patterns')),
-    putPattern: async (pattern: IPattern) => fixPattern(await request('PUT', `/api/patterns/${encodeURIComponent(pattern.id)}`, pattern)),
-    deletePattern: async (id: string) => { await request('DELETE', `/api/patterns/${encodeURIComponent(id)}`); },
-    importPatterns: async (items: IPattern[]) => toPatterns(await request('POST', '/api/patterns/import', { items })),
-    deleteAccount: async () => { await request('DELETE', '/api/account'); },
-    updateUsername: async (username: string) => toUser(await request('PATCH', '/api/me', { username })),
-    signOut: async () => { await request('POST', '/api/session/sign-out'); },
+    me: async () => toUser(await request('GET', '/me')),
+    listPatterns: async () => toPatterns(await request('GET', '/patterns')),
+    putPattern: async (pattern: IPattern) => fixPattern(await request('PUT', `/patterns/${encodeURIComponent(pattern.id)}`, pattern)),
+    deletePattern: async (id: string) => { await request('DELETE', `/patterns/${encodeURIComponent(id)}`); },
+    importPatterns: async (items: IPattern[]) => toPatterns(await request('POST', '/patterns/import', { items })),
+    deleteAccount: async () => { await request('DELETE', '/me'); },
+    updateUsername: async (username: string) => toUser(await request('PATCH', '/me', { username })),
+    signOut: async () => { await request('POST', '/session/sign-out'); },
     exchangeCode: async (code: string) => {
-      const data = await request('POST', '/api/desktop/token', { code });
+      const data = await request('POST', '/desktop/token', { code });
       if (!isRecord(data) || typeof data.token !== 'string') throw new CodedError('bad_response', 'Invalid token response.');
       return data.token;
     },
     listTokens: async () => {
-      const data = await request('GET', '/api/tokens');
+      const data = await request('GET', '/tokens');
       return isRecord(data) && isArray(data.items) ? data.items.map(toToken) : [];
     },
     createToken: async (name: string) => {
-      const data = await request('POST', '/api/tokens', { name });
+      const data = await request('POST', '/tokens', { name });
       if (!isRecord(data) || typeof data.secret !== 'string') throw new CodedError('bad_response', 'Invalid token response.');
       return { token: toToken(data.token), secret: data.secret };
     },
-    revokeToken: async (id: string) => { await request('DELETE', `/api/tokens/${encodeURIComponent(id)}`); },
+    revokeToken: async (id: string) => { await request('DELETE', `/tokens/${encodeURIComponent(id)}`); },
   };
 }

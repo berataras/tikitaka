@@ -82,7 +82,7 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
    - User-facing texts (status, per-agent hints, errors) are translated in the renderer (`src/i18n/dictionary.ts`); the main process returns status values and error codes such as `invalid_json`.
    - `TIKITAKA_AGENT_HOME` replaces the home folder for all agent config paths (testing only).
 7. **Remote MCP (done).** The private server (`tikitaka-pro`) serves the same tool module
-   (`shared/mcp-server.ts`) over stateless Streamable HTTP at `https://app.usetikitaka.com/api/mcp`.
+   (`shared/mcp-server.ts`) over stateless Streamable HTTP at `https://api.usetikitaka.com/mcp`.
    Agents authenticate with a personal Bearer token created in the web app (Settings → Agents);
    only its hash is stored. OAuth is not supported yet, so the web app's guide for Claude shows the
    `claude mcp add --transport http …` command (Claude Code); the Claude desktop app needs OAuth

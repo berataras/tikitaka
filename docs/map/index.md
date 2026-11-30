@@ -44,7 +44,7 @@ graph LR
 - Run, build and release steps: [App shell](app-shell/index.md).
 - Agent integration decisions and tool contract: `docs/agent-integration.md`.
 - User-facing overview: `README.md`.
-- Domain: `usetikitaka.com` (Cloudflare Registrar and DNS). The landing page, the web app (`app.usetikitaka.com`) and the account server are built and hosted from the private `berataras/tikitaka-pro` repository.
+- Domain: `usetikitaka.com` (Cloudflare Registrar and DNS). The landing page, the web app (`app.usetikitaka.com`) and the API (`api.usetikitaka.com`) are built and hosted from the private `berataras/tikitaka-pro` repository.
 
 ## Scope and open points
 - All six areas were re-checked against the code on `react-migration` (React + TypeScript rewrite after 1.2.0). Feature cards exist only for agent integration, where the moving parts are separate.
