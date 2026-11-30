@@ -25,7 +25,33 @@ export interface IAgentsApi {
   copyConfig: () => Promise<unknown>;
 }
 
-export interface ITikitakaApi {
+export interface IAccountApi {
+  get: () => Promise<unknown>;
+  signIn: () => Promise<unknown>;
+  signOut: () => Promise<unknown>;
+  deleteAccount: () => Promise<unknown>;
+  onChange: (fn: (state: unknown) => void) => () => void;
+}
+
+export interface ITokensApi {
+  mcpUrl: string;
+  list: () => Promise<unknown>;
+  create: (name: string) => Promise<unknown>;
+  revoke: (id: string) => Promise<unknown>;
+}
+
+export interface IDesktopApi {
+  platform: 'desktop';
   patterns: IPatternsApi;
   agents: IAgentsApi;
+  account: IAccountApi;
 }
+
+export interface IWebApi {
+  platform: 'web';
+  patterns: IPatternsApi;
+  tokens: ITokensApi;
+  account: IAccountApi;
+}
+
+export type TTikitakaApi = IDesktopApi | IWebApi;

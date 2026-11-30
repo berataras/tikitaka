@@ -1,9 +1,9 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { DIVISIONS, INSTRUMENT_KEYS, INSTRUMENTS, LIMITS, MAX_BARS } from '../../shared/pattern-core';
-import { errorMessage } from '../../shared/errors';
-import type { IPattern } from '../../shared/pattern.types';
-import type { IMcpDeps } from './mcp.types';
+import { DIVISIONS, INSTRUMENT_KEYS, INSTRUMENTS, LIMITS, MAX_BARS } from './pattern-core';
+import { errorMessage } from './errors';
+import type { IPattern } from './pattern.types';
+import type { IMcpDeps } from './mcp-server.types';
 
 const SOURCE = 'mcp';
 const SPB_VALUES = DIVISIONS.map((d) => d.spb);

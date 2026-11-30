@@ -2,8 +2,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { app, clipboard, ipcMain } from 'electron';
 import { SERVER_NAME, bridgeEntry, createClients } from './clients';
-import { errorMessage } from '../../shared/errors';
-import { errorCode } from '../errors';
+import { errorCode, errorMessage } from '../../shared/errors';
 import type { IAgentInfo } from '../../shared/ipc.types';
 import type { IAgentClient } from './agents.types';
 

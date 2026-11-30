@@ -4,9 +4,8 @@ import { isArray, isRecord } from '../../../shared/pattern-core';
 import { errorMessage } from '../../../shared/errors';
 import { useI18n } from '../../i18n/I18nProvider';
 import { isKey } from '../../i18n/dictionary';
-import type { IAgentInfo, TAgentStatus } from '../../../shared/ipc.types';
+import type { IAgentInfo, IAgentsApi, TAgentStatus } from '../../../shared/ipc.types';
 
-const api = window.tikitaka.agents;
 const STATUSES: TAgentStatus[] = ['connected', 'outdated', 'not_connected', 'not_installed', 'error'];
 
 function toAgent(v: unknown): IAgentInfo | null {
@@ -19,7 +18,7 @@ function toAgent(v: unknown): IAgentInfo | null {
 const missing = (a: IAgentInfo) => (a.status === 'not_installed' ? 1 : 0);
 const errorCodeOf = (err: unknown) => errorMessage(err).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
 
-export function AgentsPanel({ open }: { open: boolean }) {
+export function AgentsPanel({ api, open }: { api: IAgentsApi; open: boolean }) {
   const { t } = useI18n();
   const [agents, setAgents] = useState<IAgentInfo[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
@@ -32,7 +31,7 @@ export function AgentsPanel({ open }: { open: boolean }) {
     const next = (isArray(list) ? list : []).map(toAgent).filter((a) => a !== null).sort((a, b) => missing(a) - missing(b));
     setAgents(next);
     setJustConnected((prev) => new Set([...prev].filter((id) => next.some((a) => a.id === id && a.status === 'connected'))));
-  }, []);
+  }, [api]);
 
   useEffect(() => { if (open) refresh(); }, [open, refresh]);
   useEffect(() => () => clearTimeout(copyTimer.current), []);

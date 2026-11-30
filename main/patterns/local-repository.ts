@@ -1,9 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { isArray, isRecord } from '../../shared/pattern-core';
-import { errorCode } from '../errors';
+import { errorCode } from '../../shared/errors';
 import type { IPattern } from '../../shared/pattern.types';
-import type { IPatternRepository, IStoredPatterns } from './patterns.types';
+import type { IPatternRepository, IStoredPatterns } from '../../shared/pattern-service.types';
 
 const FILE_VERSION = 1;
 
@@ -21,7 +21,7 @@ export function createLocalRepository(dir: string): IPatternRepository {
     }
   }
 
-  function saveAll(items: IPattern[]) {
+  function write(items: IPattern[]) {
     const body = JSON.stringify({ version: FILE_VERSION, items }, null, 2);
     writing = writing.catch(() => {}).then(async () => {
       await fs.mkdir(dir, { recursive: true });
@@ -32,5 +32,5 @@ export function createLocalRepository(dir: string): IPatternRepository {
     return writing;
   }
 
-  return { load, saveAll };
+  return { load, write };
 }

@@ -29,10 +29,27 @@ function launchElectron(): Plugin {
   };
 }
 
-export default defineConfig({
-  root: 'src',
-  base: './',
-  plugins: [react(), stripCsp(), launchElectron()],
-  server: { port: DEV_PORT, strictPort: true },
-  build: { outDir: '../out/renderer', emptyOutDir: true, chunkSizeWarningLimit: 1500 },
+function webEntry(): Plugin {
+  return {
+    name: 'tikitaka-web-entry',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) => html.replace('src="./main.tsx"', 'src="./web/main.tsx"'),
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const web = mode === 'web';
+  return {
+    root: 'src',
+    base: web ? '/app/' : './',
+    plugins: [react(), stripCsp(), launchElectron(), ...(web ? [webEntry()] : [])],
+    server: { port: DEV_PORT, strictPort: true },
+    build: {
+      outDir: web ? process.env.TIKITAKA_WEB_OUT || '../out/web' : '../out/renderer',
+      emptyOutDir: true,
+      chunkSizeWarningLimit: 1500,
+    },
+  };
 });

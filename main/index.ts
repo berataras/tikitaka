@@ -1,17 +1,22 @@
 import path from 'node:path';
 import { app, BrowserWindow } from 'electron';
 import { createLocalRepository } from './patterns/local-repository';
-import { createPatternService } from './patterns/pattern-service';
+import { createPatternService } from '../shared/pattern-service';
 import { registerPatternIpc } from './patterns/ipc';
 import { startMcpSocket } from './mcp/socket-server';
 import { registerAgentIpc } from './agents/ipc';
+import { createPatternHub } from './patterns/pattern-hub';
+import { createAccount } from './account/account';
+import { registerAccountIpc } from './account/ipc';
 import type { IMainWindow, IMcpSocket } from './main.types';
 
 const DEV_URL = process.env.TIKITAKA_DEV_URL;
+const API_URL = process.env.TIKITAKA_API_URL || 'https://app.usetikitaka.com';
 const icon = () => path.join(app.getAppPath(), 'build', 'icon.png');
 
 let mainWindow: IMainWindow | null = null;
 let mcpSocket: IMcpSocket | null = null;
+let stopAccount: (() => void) | null = null;
 
 function loadRenderer(win: BrowserWindow) {
   if (!DEV_URL) {
@@ -60,9 +65,20 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', () => { getWindow(); });
 
   app.whenReady().then(async () => {
-    const patterns = createPatternService(createLocalRepository(app.getPath('userData')));
-    await patterns.init();
+    const dir = app.getPath('userData');
+    const local = createPatternService(createLocalRepository(dir));
+    await local.init();
+    const hub = createPatternHub(local);
+    const patterns = hub.service;
+    const account = createAccount({ dir, apiUrl: API_URL, current: () => patterns, swap: hub.swap });
+    try {
+      await account.restore();
+    } catch (err) {
+      console.error('account restore', err);
+    }
+    stopAccount = account.stop;
     registerPatternIpc(patterns);
+    registerAccountIpc(account);
     registerAgentIpc();
     if (process.platform === 'darwin' && app.dock) app.dock.setIcon(icon());
     createWindow();
@@ -76,7 +92,10 @@ if (!app.requestSingleInstanceLock()) {
     }
   });
 
-  app.on('will-quit', () => { if (mcpSocket) mcpSocket.close(); });
+  app.on('will-quit', () => {
+    if (mcpSocket) mcpSocket.close();
+    if (stopAccount) stopAccount();
+  });
 
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit();

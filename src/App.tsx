@@ -3,6 +3,7 @@ import { useI18n } from './i18n/I18nProvider';
 import { MetronomeView } from './features/metronome/MetronomeView';
 import { EditorView } from './features/editor/EditorView';
 import { SettingsView } from './features/settings/SettingsView';
+import { SyncBar } from './features/settings/SyncBar';
 import { clsx } from 'clsx';
 import type { TView } from './app.types';
 
@@ -44,6 +45,7 @@ export function App() {
   return (
     <>
       <div className="drag-bar" />
+      <SyncBar />
       <nav className="app-tabs">
         {ORDER.map((v) => (
           <button key={v} className={clsx({ active: v === view })} onClick={() => setView(v)}>{t(`tabs.${v}`)}</button>

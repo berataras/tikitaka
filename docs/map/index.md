@@ -20,6 +20,7 @@ Grouping: capability. Reason: one Electron app whose code splits by what it does
 | Metronome | Metronome UI, practice tools, backing grooves and the shared audio engine; read for timing or sound work. | [Metronome](metronome/index.md) |
 | Drum Editor | Step grid, notation, bar arranger and pattern playback in the window; read for editor behaviour. | [Drum Editor](drum-editor/index.md) |
 | Patterns | Pattern rules, validation, storage in `patterns.json` and the renderer store; read for data or format changes. | [Patterns](patterns/index.md) |
+| Account | Optional Google sign-in, moving local patterns to the account, offline queue, and the web build of the renderer; read for login, sync or web work. | [Account](account/index.md) |
 | Agent integration | MCP server, stdio bridge, Unix socket, agent config writers; read for anything agents touch. | [Agent integration](agent-integration/index.md) |
 | Settings and language | Tab switching, the Settings tab and English / Turkish texts; read for tabs, settings or any UI text. | [Settings and language](settings/index.md) |
 
@@ -34,12 +35,16 @@ graph LR
   shell -->|uses| agents
   settings[Settings and language] -->|calls| editor
   settings -->|calls| agents
+  account[Account] -->|uses| patterns
+  shell -->|uses| account
+  settings -->|calls| account
 ```
 
 ## Shared resources
 - Run, build and release steps: [App shell](app-shell/index.md).
 - Agent integration decisions and tool contract: `docs/agent-integration.md`.
 - User-facing overview: `README.md`.
+- Domain: `usetikitaka.com` (Cloudflare Registrar and DNS). The landing page, the web app (`app.usetikitaka.com`) and the account server are built and hosted from the private `berataras/tikitaka-pro` repository.
 
 ## Scope and open points
 - All six areas were re-checked against the code on `react-migration` (React + TypeScript rewrite after 1.2.0). Feature cards exist only for agent integration, where the moving parts are separate.

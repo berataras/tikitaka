@@ -1,7 +1,7 @@
-import { fixPattern, isArray, isRecord, newId, validatePattern } from '../../shared/pattern-core';
-import { CodedError } from '../errors';
-import type { IPattern, IPatternDraft } from '../../shared/pattern.types';
-import type { IPatternChange, IPatternRepository, IPatternService, ISaveOptions, TPatternSource } from './patterns.types';
+import { fixPattern, isArray, isRecord, newId, validatePattern } from './pattern-core';
+import { CodedError } from './errors';
+import type { IPattern, IPatternDraft } from './pattern.types';
+import type { IPatternChange, IPatternRepository, IPatternService, ISaveOptions, TPatternSource, TPatternWrite } from './pattern-service.types';
 
 const clone = <T>(v: T): T => structuredClone(v);
 
@@ -12,12 +12,22 @@ export function createPatternService(repository: IPatternRepository): IPatternSe
 
   const indexOf = (id: string) => items.findIndex((p) => p.id === id);
 
-  function commit(source: TPatternSource) {
-    const done = repository.saveAll(items);
-    hasStoredData = true;
+  const notify = (source: TPatternSource) => {
     const snapshot = clone(items);
     listeners.forEach((fn) => fn({ source, items: snapshot }));
+  };
+
+  function commit(source: TPatternSource, change: TPatternWrite) {
+    const done = repository.write(clone(items), change);
+    hasStoredData = true;
+    notify(source);
     return done;
+  }
+
+  function replaceAll(next: unknown[]) {
+    items = next.map(fixPattern);
+    hasStoredData = true;
+    notify('sync');
   }
 
   async function init() {
@@ -36,7 +46,7 @@ export function createPatternService(repository: IPatternRepository): IPatternSe
   async function importLegacy(legacyItems: unknown) {
     if (hasStoredData) return list();
     items = (isArray(legacyItems) ? legacyItems : []).map((p) => fixPattern(clone(p)));
-    await commit('migration');
+    await commit('migration', { kind: 'all' });
     return list();
   }
 
@@ -51,7 +61,7 @@ export function createPatternService(repository: IPatternRepository): IPatternSe
     const next = fixPattern(clone(input));
     next.revision = prev ? prev.revision + 1 : 1;
     if (i < 0) items.push(next); else items[i] = next;
-    await commit(source);
+    await commit(source, { kind: 'upsert', pattern: clone(next) });
     return clone(next);
   }
 
@@ -88,7 +98,7 @@ export function createPatternService(repository: IPatternRepository): IPatternSe
     const i = indexOf(id);
     if (i < 0) throw new CodedError('not_found', `Pattern ${id} not found.`);
     items.splice(i, 1);
-    await commit(source);
+    await commit(source, { kind: 'remove', id });
   }
 
   function onChange(fn: (change: IPatternChange) => void) {
@@ -105,6 +115,7 @@ export function createPatternService(repository: IPatternRepository): IPatternSe
     createPattern,
     updatePattern,
     remove,
+    replaceAll,
     onChange,
     get hasStoredData() { return hasStoredData; },
   };

@@ -4,7 +4,7 @@ id: area.settings
 kind: area
 parent: project
 status: active
-summary: "Tab switching, the Settings tab (language and agents) and the English / Turkish texts."
+summary: "Tab switching, the Settings tab (account, language and agents) and the English / Turkish texts."
 read_when:
   - "tabs, ⌘1 / ⌘2 / ⌘3, which view is open"
   - "Settings tab layout"
@@ -36,7 +36,7 @@ checks:
 
 # Settings and language
 
-`App` owns the three tabs (Metronome, Drum Editor, Settings). The Settings tab holds the language choice and the agents list. `useI18n` translates every text in the window.
+`App` owns the three tabs (Metronome, Drum Editor, Settings) and the offline bar (`SyncBar`). The Settings tab holds the account card (`AccountPanel`), the language choice and the agents panel: `AgentsPanel` on desktop, `WebAgentsPanel` (personal tokens and copyable MCP configs for the HTTP server) on the web. `useI18n` translates every text in the window.
 
 Parent card: [Tikitaka](../index.md)
 

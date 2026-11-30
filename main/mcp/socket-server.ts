@@ -2,9 +2,9 @@ import fs from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { createMcpServer } from './server';
+import { createMcpServer } from '../../shared/mcp-server';
 import { socketPath } from './socket-path';
-import type { IMcpDeps } from './mcp.types';
+import type { IMcpDeps } from '../../shared/mcp-server.types';
 
 function isListening(file: string) {
   return new Promise<boolean>((resolve) => {

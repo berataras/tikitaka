@@ -13,7 +13,6 @@ read_when:
 owns:
   - "main/index.ts"
   - "main/preload.ts"
-  - "main/errors.ts"
   - "shared/errors.ts"
   - "shared/ipc.types.ts"
   - "src/main.tsx"
@@ -56,14 +55,15 @@ Parent card: [Tikitaka](../index.md)
 
 ## Flow and contract
 1. `app.requestSingleInstanceLock()`; a second launch only focuses the window.
-2. On ready: pattern service `init()` → pattern IPC → agent IPC → window → MCP socket (`version` from `app.getVersion()`).
+2. On ready: local pattern service `init()` → pattern hub → account restore (switches to the account service when a token is stored) → pattern, account and agent IPC → window → MCP socket (`version` from `app.getVersion()`).
 3. `loadRenderer` loads `out/renderer/index.html`, or `TIKITAKA_DEV_URL` (the Vite dev server) in `npm run dev`, retrying until the server answers.
-4. `main/preload.ts` exposes `tikitaka.patterns` and `tikitaka.agents` (shape in `shared/ipc.types.ts`); every result is `unknown` and the renderer validates it. Nothing else reaches Node.
+4. `main/preload.ts` exposes `tikitaka.platform` (`'desktop'`), `tikitaka.patterns`, `tikitaka.agents` and `tikitaka.account` (shape in `shared/ipc.types.ts`); every result is `unknown` and the renderer validates it. Nothing else reaches Node.
 5. `src/App.tsx` keeps all three views mounted (Metronome always visible underneath; Drum Editor and Settings are fixed overlays toggled with `hidden`), as the CSS expects.
 
 ## Build layout
 - `tsc -p tsconfig.main.json` compiles `main/` and `shared/` to CommonJS in `out/main`, `out/shared`. `vite build` builds `src/` to `out/renderer` (`base: './'` for `file://`). `out/` is git-ignored.
 - `package.json#main` is `out/main/index.js` for `npm start`. electron-builder copies `out/` to the asar root and sets `extraMetadata.main` to `main/index.js`, so the packaged bridge path stays `app.asar/main/mcp/bridge.js` and old agent configs keep working.
+- `npm run build:web` (`vite --mode web`) builds the same renderer for the browser into `out/web` (or `TIKITAKA_WEB_OUT`); `src/main.tsx` and `src/web/main.tsx` both call `mount()` from `src/mount.tsx`.
 - `npm run dev` (`vite --mode desktop`) starts the dev server and launches Electron from a small Vite plugin; the CSP meta tag is removed only in the dev server.
 - Tikitaka's own code is under the PolyForm Shield License 1.0.0 (`LICENSE.md`, `license` in `package.json`); `LICENSE.md` is packed into the app. Bundled third-party licenses live in `src/public/licenses/`.
 - Renderer packages (`react`, `react-dom`, `vexflow`, `@base-ui/react`, `@dnd-kit/*`, `clsx`, `lucide-react`) are bundled, so they are `devDependencies`; only `@modelcontextprotocol/sdk` and `zod` ship as `dependencies`.
@@ -75,7 +75,7 @@ Parent card: [Tikitaka](../index.md)
 - Release steps: bump `version` in `package.json` (and `npm install --package-lock-only`), `APPLE_KEYCHAIN_PROFILE=tikitaka npm run dist` → `dist/Tikitaka-<version>-arm64.dmg` and `-x64.dmg`, then `gh release create v<version>` with both DMGs and notes in the style of earlier releases.
 - Signing: electron-builder picks the "Developer ID Application" certificate from the login keychain and notarizes through the `notarytool` keychain profile `tikitaka` (no secrets in the repo). Without the env var the build is signed but not notarized. Codesign and notarization need network access and take several minutes. Check with `spctl -a -vvv -t install dist/mac-arm64/Tikitaka.app` (expect `source=Notarized Developer ID`) and `xcrun stapler validate`. The DMG itself is not signed; the stapled app inside is what Gatekeeper checks. The 1.2.0 release assets were replaced with signed builds; earlier releases stay unsigned.
 - For an unsigned local check of the bundle: `npx electron-builder --mac dir --arm64 -c.mac.identity=null -c.directories.output=<tmp>`.
-- Manual testing without touching real data: run Electron with `--user-data-dir=<tmp>`, `TIKITAKA_SOCKET=<short path>` and `TIKITAKA_AGENT_HOME=<tmp>`.
+- Manual testing without touching real data: run Electron with `--user-data-dir=<tmp>`, `TIKITAKA_SOCKET=<short path>` and `TIKITAKA_AGENT_HOME=<tmp>`; add `TIKITAKA_API_URL=http://localhost:<port>` to use a local account server.
 
 ## Links
 - [Patterns](../patterns/index.md)

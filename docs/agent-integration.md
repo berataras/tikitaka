@@ -45,7 +45,7 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
    - `create_pattern({ name, bpm, beats, spb, bars })`
    - `update_pattern`, `delete_pattern`
    - `update_pattern` requires the `revision` the agent last read.
-   - Tools live in `main/mcp/server.ts`.
+   - Tools live in `shared/mcp-server.ts`.
    - No playback tools. `play_pattern` and `stop_playback` existed until 1.2 and were removed:
      people start and stop playback themselves, so the tools only added a renderer round trip.
    - Changes made by an agent are broadcast to the renderer, which refreshes the open editor.
@@ -79,10 +79,12 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
    - Code: `main/agents/clients.ts` (readers / writers), `main/agents/ipc.ts`, `src/features/settings/AgentsPanel.tsx`.
    - User-facing texts (status, per-agent hints, errors) are translated in the renderer (`src/i18n/dictionary.ts`); the main process returns status values and error codes such as `invalid_json`.
    - `TIKITAKA_AGENT_HOME` replaces the home folder for all agent config paths (testing only).
-7. **Later, with a cloud backend: remote MCP.** A hosted MCP endpoint with OAuth next to the
-   backend, reusing the same tool module with a different transport. Users then only add a URL,
-   and patterns follow the account across devices. The local bridge stays for using Tikitaka
-   without an account.
+7. **Remote MCP (done).** The private server (`tikitaka-pro`) serves the same tool module
+   (`shared/mcp-server.ts`) over stateless Streamable HTTP at `https://app.usetikitaka.com/api/mcp`.
+   Agents authenticate with a personal Bearer token created in the web app (Settings → Agents);
+   only its hash is stored. OAuth is not supported yet, so Claude Desktop connects through
+   `npx mcp-remote <url> --header "Authorization: Bearer <token>"`. The local bridge stays for
+   desktop use; when the desktop app is signed in, local agents write to the account too.
 
 ## Known limits of the pattern format
 
@@ -111,4 +113,5 @@ From source: `"command": "node", "args": ["<repo>/out/main/mcp/bridge.js"]` whil
 1. Done: extract `PatternService` + `LocalRepository`, move storage out of the renderer, migrate `localStorage`.
 2. Done: tool module + `Tikitaka --mcp` stdio bridge + Unix socket in the main process (play / stop removed after 1.2).
 3. Done: "Connect agents" screen (Claude Desktop, Claude Code first).
-4. Later: backend, `CloudRepository`, remote MCP.
+4. Done: account backend, account repository and remote MCP with personal tokens.
+5. Later: OAuth for remote MCP, so agents can connect with only the URL.

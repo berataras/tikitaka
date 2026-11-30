@@ -1,4 +1,4 @@
-import type { IPatternService } from '../patterns/patterns.types';
+import type { IPatternService } from './pattern-service.types';
 
 export interface IMcpDeps {
   service: IPatternService;

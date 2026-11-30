@@ -363,3 +363,28 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px;
   .pe-modal-box[data-starting-style], .pe-alert[data-starting-style] { transform: none; }
   .pe-popover[data-starting-style], .pe-popover[data-ending-style] { transform: none; }
 }
+
+.account-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; background: #2a2a2d; border-radius: 14px; padding: 12px 16px; }
+.account-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.account-who b { font-size: 15px; }
+.account-who span { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.account-sync { flex-shrink: 0; font-size: 13px; color: var(--purple-hot); }
+.account-sync.bad { color: #ff8a80; }
+.account-actions { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.account-actions button { padding: 0 18px; height: 36px; font-size: 13px; font-weight: 600; border-radius: 999px; }
+.account-actions button:disabled { opacity: .4; cursor: default; }
+.account-wait { font-size: 13px; color: var(--muted); }
+.danger-btn { color: #ff8a80; }
+.sync-bar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 30; max-width: calc(100vw - 32px); padding: 8px 16px; border-radius: 999px; background: #3a2a2a; color: #ffd2cc; font-size: 13px; font-weight: 600; text-align: center; }
+.web-agents-step { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 18px; }
+.web-agents-step > b { font-size: 14px; }
+.web-agents-step .agents-list { align-self: stretch; }
+.web-agents-step .hint { margin: 0; }
+.token-secret { align-self: stretch; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; background: #2a2a2d; border-radius: 14px; padding: 12px 16px; }
+.token-secret code { font-size: 13px; overflow-wrap: anywhere; }
+.token-secret button { padding: 0 16px; height: 36px; font-size: 13px; font-weight: 600; border-radius: 999px; }
+.token-secret .hint { grid-column: 1 / -1; }
+.snippet { align-self: stretch; margin: 0; padding: 14px 16px; border-radius: 14px; background: #111; border: 1px solid #333; font-size: 12px; line-height: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.web-agents-step .agents-foot { align-self: stretch; margin-top: 0; }
+.platform-web .drag-bar { display: none; }
+.boot-error { position: fixed; inset: 0; display: grid; place-items: center; padding: 32px; color: var(--muted); font-size: 15px; text-align: center; }

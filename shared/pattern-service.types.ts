@@ -1,15 +1,20 @@
-import type { IPattern, IPatternDraft } from '../../shared/pattern.types';
+import type { IPattern, IPatternDraft } from './pattern.types';
 
-export type TPatternSource = 'ui' | 'mcp' | 'migration';
+export type TPatternSource = 'ui' | 'mcp' | 'migration' | 'sync';
 
 export interface IStoredPatterns {
   exists: boolean;
   items: unknown[];
 }
 
+export type TPatternWrite =
+  | { kind: 'upsert'; pattern: IPattern }
+  | { kind: 'remove'; id: string }
+  | { kind: 'all' };
+
 export interface IPatternRepository {
   load: () => Promise<IStoredPatterns>;
-  saveAll: (items: IPattern[]) => Promise<void>;
+  write: (items: IPattern[], change: TPatternWrite) => Promise<void>;
 }
 
 export interface IPatternChange {
@@ -32,5 +37,6 @@ export interface IPatternService {
   createPattern: (input: IPatternDraft, opts: ISaveOptions) => Promise<IPattern>;
   updatePattern: (id: string, changes: Partial<IPatternDraft>, opts: ISaveOptions) => Promise<IPattern>;
   remove: (id: string, opts: ISaveOptions) => Promise<void>;
+  replaceAll: (items: unknown[]) => void;
   onChange: (fn: (change: IPatternChange) => void) => () => void;
 }

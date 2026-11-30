@@ -1,8 +1,9 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { IpcRendererEvent } from 'electron';
-import type { ITikitakaApi } from '../shared/ipc.types';
+import type { IDesktopApi } from '../shared/ipc.types';
 
-const api: ITikitakaApi = {
+const api: IDesktopApi = {
+  platform: 'desktop',
   patterns: {
     load: (): unknown => ipcRenderer.sendSync('patterns:load'),
     importLegacy: (items): unknown => ipcRenderer.sendSync('patterns:import-legacy', items),
@@ -19,6 +20,17 @@ const api: ITikitakaApi = {
     connect: (id) => ipcRenderer.invoke('agents:connect', id),
     disconnect: (id) => ipcRenderer.invoke('agents:disconnect', id),
     copyConfig: () => ipcRenderer.invoke('agents:copy-config'),
+  },
+  account: {
+    get: () => ipcRenderer.invoke('account:get'),
+    signIn: () => ipcRenderer.invoke('account:sign-in'),
+    signOut: () => ipcRenderer.invoke('account:sign-out'),
+    deleteAccount: () => ipcRenderer.invoke('account:delete'),
+    onChange: (fn) => {
+      const listener = (_event: IpcRendererEvent, state: unknown) => fn(state);
+      ipcRenderer.on('account:changed', listener);
+      return () => { ipcRenderer.removeListener('account:changed', listener); };
+    },
   },
 };
 

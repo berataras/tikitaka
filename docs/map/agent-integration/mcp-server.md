@@ -9,19 +9,19 @@ read_when:
   - "add, rename or change a tool"
   - "agent writes invalid patterns or misreads the format"
 owns:
-  - "main/mcp/server.ts"
-  - "main/mcp/mcp.types.ts"
+  - "shared/mcp-server.ts"
+  - "shared/mcp-server.types.ts"
 entrypoints:
-  - "main/mcp/server.ts#createMcpServer"
-  - "main/mcp/server.ts#FORMAT_DOC"
-  - "main/mcp/server.ts#compactPattern"
+  - "shared/mcp-server.ts#createMcpServer"
+  - "shared/mcp-server.ts#FORMAT_DOC"
+  - "shared/mcp-server.ts#compactPattern"
 sources:
   - "docs/agent-integration.md#Decisions"
 relations:
   - to: area.patterns
     type: calls
     reason: "list, get, create, update and delete map to pattern service methods with source 'mcp'."
-    evidence: "main/mcp/server.ts#createMcpServer"
+    evidence: "shared/mcp-server.ts#createMcpServer"
 checks:
   - "npm run typecheck"
 ---

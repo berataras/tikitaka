@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { isRecord } from '../../shared/pattern-core';
-import { CodedError, errorCode } from '../errors';
+import { CodedError, errorCode } from '../../shared/errors';
 import type { IAgentClient, IClientFormat, IClientSpec, IJsonClientSpec, IMcpEntry, TClientStatus } from './agents.types';
 
 export const SERVER_NAME = 'tikitaka';

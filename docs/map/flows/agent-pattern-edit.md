@@ -5,7 +5,7 @@ kind: flow
 status: active
 summary: "An agent creates or edits a pattern and the open Tikitaka window shows it right away."
 participants: ["feature.agent-integration.bridge-and-socket", "feature.agent-integration.mcp-server", "area.patterns", "area.drum-editor"]
-sources: ["main/mcp/server.ts", "main/patterns/ipc.ts", "src/patterns/pattern-store.ts", "src/features/editor/EditorView.tsx"]
+sources: ["shared/mcp-server.ts", "main/patterns/ipc.ts", "src/patterns/pattern-store.ts", "src/features/editor/EditorView.tsx"]
 ---
 
 # Agent creates or edits a pattern

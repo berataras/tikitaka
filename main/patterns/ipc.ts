@@ -1,6 +1,6 @@
 import { BrowserWindow, ipcMain } from 'electron';
 import { errorMessage } from '../../shared/errors';
-import type { IPatternService } from './patterns.types';
+import type { IPatternService } from '../../shared/pattern-service.types';
 
 const UI_SOURCE = 'ui';
 

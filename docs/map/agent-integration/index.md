@@ -15,7 +15,7 @@ owns:
   - "main/agents/"
   - "src/features/settings/AgentsPanel.tsx"
 entrypoints:
-  - "main/mcp/server.ts#createMcpServer"
+  - "shared/mcp-server.ts#createMcpServer"
   - "main/mcp/socket-server.ts#startMcpSocket"
   - "main/mcp/bridge.ts#connectOrLaunch"
   - "main/agents/clients.ts#createClients"
@@ -25,7 +25,7 @@ relations:
   - to: area.patterns
     type: calls
     reason: "Tools read and change patterns only through the pattern service."
-    evidence: "main/mcp/server.ts#createMcpServer"
+    evidence: "shared/mcp-server.ts#createMcpServer"
 checks:
   - "npm run build && npm start, then pipe JSON-RPC into node out/main/mcp/bridge.js"
 ---
