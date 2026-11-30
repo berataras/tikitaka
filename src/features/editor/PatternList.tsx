@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { useI18n } from '../../i18n/I18nProvider';
-import { SidebarHideIcon } from './icons';
+import { PanelLeftClose } from 'lucide-react';
 import type { IPatternListProps } from './editor.types';
 
 export function PatternList({ items, activeId, onSelect, onNew, onDuplicate, onHide }: IPatternListProps) {
@@ -10,7 +10,7 @@ export function PatternList({ items, activeId, onSelect, onNew, onDuplicate, onH
     <aside className="pe-side">
       <div className="pe-side-head">
         <h2>{t('editor.patterns')}</h2>
-        <button className="icon-btn" title={t('editor.hideSidebar')} onClick={onHide}><SidebarHideIcon /></button>
+        <button className="icon-btn" title={t('editor.hideSidebar')} onClick={onHide}><PanelLeftClose className="ico" strokeWidth={1.75} /></button>
       </div>
       <div className="pe-list">
         {items.map((p) => {

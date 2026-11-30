@@ -1,7 +1,7 @@
-import { clsx } from 'clsx';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { AlertDialog } from '@base-ui/react/alert-dialog';
+import { ArrowLeftRight, Eraser, PanelLeftOpen, Redo2, Trash2, Undo2 } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
-import { SidebarShowIcon } from './icons';
 import type { IEditorHeaderProps } from './editor.types';
 
 export function EditorHeader({ name, canUndo, canRedo, onShowSide, onRename, onArrange, onUndo, onRedo, onClear, onDelete }: IEditorHeaderProps) {
@@ -9,31 +9,15 @@ export function EditorHeader({ name, canUndo, canRedo, onShowSide, onRename, onA
   const untitled = t('editor.untitled');
   const [text, setText] = useState(name);
   const [synced, setSynced] = useState({ name, untitled });
-  const [confirm, setConfirm] = useState(false);
-  const confirmTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  useEffect(() => { setConfirm(false); }, [t]);
-  useEffect(() => () => clearTimeout(confirmTimer.current), []);
 
   if (synced.name !== name || synced.untitled !== untitled) {
     setSynced({ name, untitled });
     if ((text || untitled) !== name) setText(name);
   }
 
-  function remove() {
-    clearTimeout(confirmTimer.current);
-    if (!confirm) {
-      setConfirm(true);
-      confirmTimer.current = setTimeout(() => setConfirm(false), 2500);
-      return;
-    }
-    setConfirm(false);
-    onDelete();
-  }
-
   return (
     <header className="pe-head">
-      <button className="icon-btn" id="peSideShow" title={t('editor.showSidebar')} onClick={onShowSide}><SidebarShowIcon /></button>
+      <button className="icon-btn" id="peSideShow" title={t('editor.showSidebar')} onClick={onShowSide}><PanelLeftOpen className="ico" strokeWidth={1.75} /></button>
       <input
         className="pe-name"
         spellCheck={false}
@@ -43,11 +27,26 @@ export function EditorHeader({ name, canUndo, canRedo, onShowSide, onRename, onA
         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
       />
       <div className="pe-actions">
-        <button className="accent" title={t('editor.arrangeTitle')} onClick={onArrange}>{t('editor.arrange')}</button>
-        <button title={t('editor.undoTitle')} disabled={!canUndo} onClick={onUndo}>{t('editor.undo')}</button>
-        <button title={t('editor.redoTitle')} disabled={!canRedo} onClick={onRedo}>{t('editor.redo')}</button>
-        <button onClick={onClear}>{t('editor.clear')}</button>
-        <button className={clsx('danger', { confirm })} onClick={remove}>{t(confirm ? 'editor.deleteConfirm' : 'editor.delete')}</button>
+        <button title={t('editor.arrangeTitle')} aria-label={t('editor.arrange')} onClick={onArrange}><ArrowLeftRight className="ico" strokeWidth={1.75} /></button>
+        <button title={t('editor.undoTitle')} aria-label={t('editor.undo')} disabled={!canUndo} onClick={onUndo}><Undo2 className="ico" strokeWidth={1.75} /></button>
+        <button title={t('editor.redoTitle')} aria-label={t('editor.redo')} disabled={!canRedo} onClick={onRedo}><Redo2 className="ico" strokeWidth={1.75} /></button>
+        <button title={t('editor.clearTitle')} aria-label={t('editor.clear')} onClick={onClear}><Eraser className="ico" strokeWidth={1.75} /></button>
+        <AlertDialog.Root>
+          <AlertDialog.Trigger className="danger" title={t('editor.deleteTitle')} aria-label={t('editor.deleteTitle')}>
+            <Trash2 className="ico" strokeWidth={1.75} />
+          </AlertDialog.Trigger>
+          <AlertDialog.Portal>
+            <AlertDialog.Backdrop className="pe-modal-backdrop" />
+            <AlertDialog.Popup className="pe-alert">
+              <AlertDialog.Title render={<h2 />}>{t('editor.deleteConfirm')}</AlertDialog.Title>
+              <AlertDialog.Description className="hint">{t('editor.deleteBody', { name })}</AlertDialog.Description>
+              <div className="pe-alert-actions">
+                <AlertDialog.Close>{t('editor.cancel')}</AlertDialog.Close>
+                <AlertDialog.Close className="danger" onClick={onDelete}>{t('editor.delete')}</AlertDialog.Close>
+              </div>
+            </AlertDialog.Popup>
+          </AlertDialog.Portal>
+        </AlertDialog.Root>
       </div>
     </header>
   );

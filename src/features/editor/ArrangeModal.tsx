@@ -8,6 +8,7 @@ import { clsx } from 'clsx';
 import { useI18n } from '../../i18n/I18nProvider';
 import { firstBarWidth, renderNotation } from '../../notation/drum-notation';
 import { easeOut, prefersReducedMotion } from '../../ui/motion';
+import { ChevronLeft, ChevronRight, GripVertical, X } from 'lucide-react';
 import type { IArrangeCardProps, IArrangeModalProps, IPendingMove } from './editor.types';
 
 const WIDE_BAR = 560;
@@ -55,12 +56,12 @@ const ArrangeCard = memo(function ArrangeCard({ bar, i, last, beats, spb, onMove
       aria-label={t('editor.bar', { n: i + 1 })}
     >
       <div className="pe-arr-head">
-        <span className="grip" aria-hidden>⠿</span>
+        <GripVertical className="grip" size={16} />
         <b>{t('editor.bar', { n: i + 1 })}</b>
-        <button className="pe-mini" title={t('editor.moveEarlier')} disabled={i === 0} onClick={() => onMove(i, i - 1)}>◀</button>
-        <button className="pe-mini" title={t('editor.moveLater')} disabled={i === last} onClick={() => onMove(i, i + 1)}>▶</button>
+        <button className="pe-mini" title={t('editor.moveEarlier')} disabled={i === 0} onClick={() => onMove(i, i - 1)}><ChevronLeft size={14} strokeWidth={2.5} /></button>
+        <button className="pe-mini" title={t('editor.moveLater')} disabled={i === last} onClick={() => onMove(i, i + 1)}><ChevronRight size={14} strokeWidth={2.5} /></button>
         <button className="pe-mini" title={t('editor.duplicateBar')} onClick={() => onDup(i)}>{t('editor.duplicate')}</button>
-        {last > 0 && <button className="pe-mini" title={t('editor.deleteBar')} onClick={() => onDel(i)}>✕</button>}
+        {last > 0 && <button className="pe-mini" title={t('editor.deleteBar')} onClick={() => onDel(i)}><X size={13} strokeWidth={2.5} /></button>}
       </div>
       <div className="pe-arr-staff" ref={staffRef} />
     </div>

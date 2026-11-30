@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { engine } from '../../audio/metronome-engine';
 import { useI18n } from '../../i18n/I18nProvider';
 import { patternStore, usePatterns } from '../../patterns/pattern-store';
@@ -17,7 +17,8 @@ import { StepGrid } from './StepGrid';
 import { ArrangeModal } from './ArrangeModal';
 import { useLatest } from '../../hooks/useLatest';
 import type { IPattern } from '../../../shared/pattern.types';
-import type { IStepGridHandle, TBarAction } from './editor.types';
+import type { IStepRange } from '../../audio/audio.types';
+import type { ILoopState, IRamp, IRampPlan, IStepGridHandle, TBarAction } from './editor.types';
 
 const current = () => patternStore.find(patternStore.get().activeId);
 
@@ -31,10 +32,25 @@ export function EditorView({ open }: { open: boolean }) {
   const [loop, setLoop] = useState(true);
   const [clickOn, setClickOn] = useState(false);
   const [arrangeOpen, setArrangeOpen] = useState(false);
+  const [range, setRange] = useState<ILoopState | null>(null);
   const [notationVersion, refreshNotation] = useReducer((n: number) => n + 1, 0);
   const { ui, updateUi } = useEditorUi(refreshNotation);
   const history = usePatternHistory();
-  const playback = usePatternPlayback({ cur, loop, clickOn, countIn: ui.countIn, open });
+  const stepsPerBar = cur ? cur.beats * cur.spb : 0;
+  const totalSteps = cur ? cur.bars.length * stepsPerBar : 0;
+  const loopRange = useMemo<IStepRange | null>(
+    () => (range && range.n === stepsPerBar && range.from < totalSteps ? { from: range.from, to: Math.min(range.to, totalSteps - 1) } : null),
+    [range, stepsPerBar, totalSteps],
+  );
+  const loopBar = (bar: number) => setRange({ from: bar * stepsPerBar, to: bar * stepsPerBar + stepsPerBar - 1, n: stepsPerBar });
+  const patternBpm = cur ? cur.bpm : bpm;
+  const rampPlan = useMemo<IRampPlan>(() => ({
+    start: ui.ramp.start ?? Math.round(patternBpm * 0.8),
+    target: ui.ramp.target ?? patternBpm,
+    step: ui.ramp.step,
+    every: ui.ramp.every,
+  }), [ui.ramp, patternBpm]);
+  const playback = usePatternPlayback({ cur, loop, clickOn, countIn: ui.countIn, range: loopRange, ramp: ui.ramp.on ? rampPlan : null, open });
   const gridRef = useRef<IStepGridHandle>(null);
   const tRef = useLatest(t);
   const openRef = useLatest(open);
@@ -43,6 +59,7 @@ export function EditorView({ open }: { open: boolean }) {
 
   const select = useCallback((p: IPattern) => {
     rewind();
+    setRange(null);
     patternStore.setActive(p.id);
     resetHistory();
     metronomeSettings.setBpm(p.bpm);
@@ -130,6 +147,18 @@ export function EditorView({ open }: { open: boolean }) {
     select(fallback());
   };
 
+  const toggleBarLoop = () => {
+    if (loopRange) { setRange(null); return; }
+    loopBar(playback.playhead >= 0 && stepsPerBar ? Math.floor(playback.playhead / stepsPerBar) : 0);
+  };
+
+  const pickBar = (bar: number) => {
+    loopBar(bar);
+    seek(bar * stepsPerBar);
+  };
+
+  const changeRamp = (patch: Partial<IRamp>) => updateUi({ ramp: { ...ui.ramp, ...patch } });
+
   const onSeek = (step: number) => {
     const p = current();
     if (p && seek(step)) gridRef.current?.revealBar(Math.floor(step / (p.beats * p.spb)));
@@ -181,6 +210,11 @@ export function EditorView({ open }: { open: boolean }) {
               playing={playback.playing}
               countdown={playback.countdown}
               countIn={ui.countIn}
+              barLoop={!!loopRange}
+              barLoopDisabled={!showNotation}
+              ramp={ui.ramp}
+              rampPlan={rampPlan}
+              tempoLocked={playback.ramping}
               bpm={bpm}
               beats={cur.beats}
               spb={cur.spb}
@@ -190,6 +224,8 @@ export function EditorView({ open }: { open: boolean }) {
               cursorOn={ui.cursor}
               onTogglePlay={togglePlay}
               onCountIn={() => updateUi({ countIn: !ui.countIn })}
+              onBarLoop={toggleBarLoop}
+              onRamp={changeRamp}
               onBpm={setPatternBpm}
               onBeats={(beats) => edit((p) => (beats === p.beats ? null : withBeats(p, beats)))}
               onDivision={(spb) => edit((p) => (spb === p.spb ? null : withDivision(p, spb)))}
@@ -207,7 +243,10 @@ export function EditorView({ open }: { open: boolean }) {
                 expanded={expanded}
                 cursorOn={ui.cursor}
                 playhead={playhead}
+                range={loopRange}
                 onSeek={onSeek}
+                onPickBar={pickBar}
+                onRange={(r) => setRange({ ...r, n: stepsPerBar })}
                 onToggleExpand={() => setExpanded(!expanded)}
               />
 
@@ -216,6 +255,7 @@ export function EditorView({ open }: { open: boolean }) {
                 pattern={cur}
                 playhead={playhead}
                 playing={playback.playing}
+                range={loopRange}
                 onEditStart={onEditStart}
                 onPaint={onPaint}
                 onCommit={onCommit}

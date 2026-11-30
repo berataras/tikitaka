@@ -148,6 +148,12 @@ export class MetronomeEngine {
     return buf;
   }
 
+  cue(accent: boolean) {
+    const { ctx } = this.ensureCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    this.click(ctx.currentTime + 0.01, accent ? 1500 : 1000, 0.6);
+  }
+
   setVolume(v: number) {
     this.volume = v;
     if (this.audio) this.audio.master.gain.setTargetAtTime(v, this.audio.ctx.currentTime, 0.01);
@@ -318,7 +324,8 @@ export class MetronomeEngine {
       const level = track ? LEVELS[track[i]] : undefined;
       if (level) this.hit(key, t, level);
     }
-    if (g.click && i % g.spb === 0) this.click(t, (i / g.spb) % g.beats === 0 ? 1500 : 1000, 0.55);
+    const at = i + g.offset;
+    if (g.click && at % g.spb === 0) this.click(t, (at / g.spb) % g.beats === 0 ? 1500 : 1000, 0.55);
   }
 
   private hit(key: TInstrumentKey, t: number, level: number) {

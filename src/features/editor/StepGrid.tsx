@@ -4,22 +4,23 @@ import { INSTRUMENTS, isInstrumentKey } from '../../../shared/pattern-core';
 import { LEVELS, engine } from '../../audio/metronome-engine';
 import { useI18n } from '../../i18n/I18nProvider';
 import { withSticking, withTrackStep } from './pattern-edits';
+import { X } from 'lucide-react';
 import type { ICell, IGridBarProps, IPaint, IStepGridProps } from './editor.types';
 
 const COUNT: Record<number, string[]> = { 2: ['', '&'], 3: ['', '&', 'a'], 4: ['', 'e', '&', 'a'], 6: ['', '·', '·', '&', '·', '·'] };
 const cellClass = (c: string) => (c === 'x' || c === 'X' || c === 'g' ? `lv-${c}` : '');
 
-const GridBar = memo(function GridBar({ bar, index, stepCount, spb, playhead, canDelete, t, onAction }: IGridBarProps) {
-  const stepCls = (step: number) => clsx('c', { down: step % spb === 0, bs: step % spb === 0 && step > 0, ph: step === playhead });
+const GridBar = memo(function GridBar({ bar, index, stepCount, spb, playhead, inFrom, inTo, canDelete, t, onAction }: IGridBarProps) {
+  const stepCls = (step: number) => clsx('c', { down: step % spb === 0, bs: step % spb === 0 && step > 0, ph: step === playhead, out: step < inFrom || step > inTo });
   const steps = [...Array(stepCount).keys()];
 
   return (
-    <div className="pe-bar" data-b={index}>
+    <div className={clsx('pe-bar', { out: inFrom > inTo })} data-b={index}>
       <div className="pe-bar-head">
         <span>{t('editor.bar', { n: index + 1 })}</span>
         <button className="pe-mini" title={t('editor.duplicateBar')} onClick={() => onAction(index, 'dup')}>{t('editor.duplicate')}</button>
         <button className="pe-mini" title={t('editor.clearBar')} onClick={() => onAction(index, 'clear')}>{t('editor.clear')}</button>
-        {canDelete && <button className="pe-mini" title={t('editor.deleteBar')} onClick={() => onAction(index, 'del')}>✕</button>}
+        {canDelete && <button className="pe-mini" title={t('editor.deleteBar')} onClick={() => onAction(index, 'del')}><X size={13} strokeWidth={2.5} /></button>}
       </div>
       <div className="pe-row pe-count">
         {steps.map((step) => <span key={step} className={stepCls(step)}>{step % spb === 0 ? step / spb + 1 : COUNT[spb][step % spb]}</span>)}
@@ -45,7 +46,7 @@ function cellInfo(target: EventTarget | null): ICell | null {
   return { key, bar: Number(target.dataset.b), step: Number(target.dataset.s) };
 }
 
-export function StepGrid({ pattern, playhead, playing, onEditStart, onPaint, onCommit, onBarAction, onAddBar, ref }: IStepGridProps) {
+export function StepGrid({ pattern, playhead, playing, range, onEditStart, onPaint, onCommit, onBarAction, onAddBar, ref }: IStepGridProps) {
   const { t } = useI18n();
   const wrapRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -135,6 +136,8 @@ export function StepGrid({ pattern, playhead, playing, onEditStart, onPaint, onC
             stepCount={n}
             spb={pattern.spb}
             playhead={Math.floor(playhead / n) === b ? playhead % n : -1}
+            inFrom={range ? Math.max(0, range.from - b * n) : 0}
+            inTo={range ? Math.min(n - 1, range.to - b * n) : n - 1}
             canDelete={pattern.bars.length > 1}
             t={t}
             onAction={onBarAction}

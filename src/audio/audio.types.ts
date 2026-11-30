@@ -41,9 +41,16 @@ export interface IGroove {
   tracks: Partial<TTracks>;
   click: boolean;
   loop: boolean;
+  offset: number;
+}
+
+export interface IStepRange {
+  from: number;
+  to: number;
 }
 
 export interface IGrooveOptions {
   click?: boolean;
   loop?: boolean;
+  steps?: IStepRange | null;
 }

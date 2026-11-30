@@ -20,6 +20,19 @@ export interface INotationStep {
   line: number;
 }
 
+export interface INotationBox {
+  x: number;
+  w: number;
+  top: number;
+  bottom: number;
+  line: number;
+}
+
+export interface INotationLayout {
+  steps: INotationStep[];
+  bars: INotationBox[];
+}
+
 export interface ISegment {
   start: number;
   len: number;

@@ -1,15 +1,71 @@
 import type { Ref } from 'react';
 import type { IBar, IPattern, TInstrumentKey } from '../../../shared/pattern.types';
-import type { TTranslate } from '../../i18n/i18n.types';
+import type { IStepRange } from '../../audio/audio.types';
+import type { TKey, TTranslate } from '../../i18n/i18n.types';
 
 export type TBarAction = 'dup' | 'clear' | 'del';
 
 export type TRowKey = TInstrumentKey | 'sticking';
 
+export interface IRamp {
+  on: boolean;
+  start: number | null;
+  target: number | null;
+  step: number;
+  every: number;
+}
+
+export interface IRampPlan {
+  start: number;
+  target: number;
+  step: number;
+  every: number;
+}
+
+export interface IRampField {
+  key: keyof IRampPlan;
+  label: TKey;
+  min: number;
+  max: number;
+}
+
+export interface IRampPopoverProps {
+  ramp: IRamp;
+  plan: IRampPlan;
+  disabled: boolean;
+  onChange: (patch: Partial<IRamp>) => void;
+}
+
 export interface IEditorUi {
   sideHidden: boolean;
   cursor: boolean;
   countIn: boolean;
+  ramp: IRamp;
+}
+
+export type TLoopEdge = 'from' | 'to';
+
+export interface ILoopState extends IStepRange {
+  n: number;
+}
+
+export interface IRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+export interface ILoopGeo {
+  boxes: IRect[];
+  start: IRect;
+  end: IRect;
+}
+
+export interface INotationLoopProps {
+  geo: ILoopGeo;
+  onDrag: (edge: TLoopEdge, x: number, y: number) => void;
+  onNudge: (edge: TLoopEdge, delta: number) => void;
 }
 
 export interface ICell {
@@ -33,6 +89,8 @@ export interface IPlaybackOptions {
   loop: boolean;
   clickOn: boolean;
   countIn: boolean;
+  range: IStepRange | null;
+  ramp: IRampPlan | null;
   open: boolean;
 }
 
@@ -42,6 +100,8 @@ export interface IGridBarProps {
   stepCount: number;
   spb: number;
   playhead: number;
+  inFrom: number;
+  inTo: number;
   canDelete: boolean;
   t: TTranslate;
   onAction: (bar: number, act: TBarAction) => void;
@@ -51,6 +111,7 @@ export interface IStepGridProps {
   pattern: IPattern;
   playhead: number;
   playing: boolean;
+  range: IStepRange | null;
   onEditStart: () => void;
   onPaint: (next: IPattern) => void;
   onCommit: () => void;
@@ -63,6 +124,11 @@ export interface ITransportProps {
   playing: boolean;
   countdown: number;
   countIn: boolean;
+  barLoop: boolean;
+  barLoopDisabled: boolean;
+  ramp: IRamp;
+  rampPlan: IRampPlan;
+  tempoLocked: boolean;
   bpm: number;
   beats: number;
   spb: number;
@@ -72,6 +138,8 @@ export interface ITransportProps {
   cursorOn: boolean;
   onTogglePlay: () => void;
   onCountIn: () => void;
+  onBarLoop: () => void;
+  onRamp: (patch: Partial<IRamp>) => void;
   onBpm: (bpm: number) => number;
   onBeats: (beats: number) => void;
   onDivision: (spb: number) => void;
@@ -127,7 +195,10 @@ export interface INotationProps {
   expanded: boolean;
   cursorOn: boolean;
   playhead: number;
+  range: IStepRange | null;
   onSeek: (step: number) => void;
+  onPickBar: (bar: number) => void;
+  onRange: (range: IStepRange) => void;
   onToggleExpand: () => void;
 }
 

@@ -18,7 +18,7 @@ const RAW: [genre: string, name: string, spb: number, kick: string, snare: strin
 
 export const GROOVES: IGroove[] = RAW.map(([genre, name, spb, kick, snare, hihat]) => ({
   genre, name, spb, beats: kick.length / spb, len: kick.length,
-  tracks: { hihat, kick, snare }, click: false, loop: true,
+  tracks: { hihat, kick, snare }, click: false, loop: true, offset: 0,
 }));
 
 export const GENRES = ['All', 'Rock', 'Pop', 'Blues', 'Jazz', 'Bossa Nova', 'Forró', 'Reggae', 'Latin', 'Hip Hop / RnB', 'Gospel & Tribal', '6/8 Grooves'];

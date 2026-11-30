@@ -4,7 +4,7 @@ import {
 } from 'vexflow/bravura';
 import type { Note } from 'vexflow/bravura';
 import type { TInstrumentKey } from '../../shared/pattern.types';
-import type { ILayoutBar, INoteAt, INotationInput, INotationOptions, INotationStep, ISegment, IVoiceInput, IVoiceParts } from './notation.types';
+import type { ILayoutBar, INoteAt, INotationInput, INotationBox, INotationLayout, INotationOptions, INotationStep, ISegment, IVoiceInput, IVoiceParts } from './notation.types';
 
 const KEYS: Record<TInstrumentKey, string> = {
   crash: 'a/5/x2', ride: 'f/5/x2', hihat: 'g/5/x2', openhat: 'g/5/x2',
@@ -96,7 +96,7 @@ const stepsWidth = (n: number, spb: number) => Math.max(170, n * (spb >= 4 ? 24 
 
 export const firstBarWidth = (beats: number, spb: number) => stepsWidth(beats * spb, spb) + HEAD;
 
-export function renderNotation(el: HTMLDivElement, p: INotationInput, opts: INotationOptions = {}): INotationStep[] {
+export function renderNotation(el: HTMLDivElement, p: INotationInput, opts: INotationOptions = {}): INotationLayout {
   el.innerHTML = '';
   const cs = getComputedStyle(el);
   const n = p.beats * p.spb;
@@ -128,6 +128,7 @@ export function renderNotation(el: HTMLDivElement, p: INotationInput, opts: INot
   ctx.setFillStyle(INK); ctx.setStrokeStyle(INK);
 
   const steps: INotationStep[] = [];
+  const bars: INotationBox[] = [];
   lines.forEach((line, li) => {
     line.forEach(({ i, x: bx, w, first }) => {
       const bar = p.bars[i];
@@ -161,6 +162,7 @@ export function renderNotation(el: HTMLDivElement, p: INotationInput, opts: INot
       });
       const startX = stave.getNoteStartX(), endX = stave.getNoteEndX();
       const top = stave.getYForLine(0) - 34, bottom = stave.getYForLine(4) + 34;
+      bars[i] = { x: stave.getX(), w: stave.getWidth(), top: top - 24, bottom: bottom + 4, line: li };
       for (let s = 0; s < n; s++) {
         let sx = xs[s];
         if (sx === null) {
@@ -181,5 +183,5 @@ export function renderNotation(el: HTMLDivElement, p: INotationInput, opts: INot
       });
     });
   });
-  return steps;
+  return { steps, bars };
 }

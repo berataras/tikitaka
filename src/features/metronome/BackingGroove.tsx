@@ -6,6 +6,7 @@ import { usePatterns } from '../../patterns/pattern-store';
 import { GENRES, GROOVES } from './grooves';
 import { metronomeSettings } from './metronome-settings';
 import { clsx } from 'clsx';
+import { SkipBack, SkipForward } from 'lucide-react';
 import type { IBackingGrooveProps } from './metronome.types';
 
 const CHIPS = [...GENRES, MY_PATTERNS];
@@ -46,9 +47,9 @@ export function BackingGroove({ settings, editorOpen }: IBackingGrooveProps) {
           ))}
         </div>
         <div className="player">
-          <button aria-label={t('metro.previous')} onClick={() => step(-1)}>⏮</button>
+          <button aria-label={t('metro.previous')} onClick={() => step(-1)}><SkipBack size={18} fill="currentColor" strokeWidth={1.5} /></button>
           <span>{current ? `${current.name} · ${label(current.genre)}` : genre === MY_PATTERNS ? t('groove.none') : '–'}</span>
-          <button aria-label={t('metro.next')} onClick={() => step(1)}>⏭</button>
+          <button aria-label={t('metro.next')} onClick={() => step(1)}><SkipForward size={18} fill="currentColor" strokeWidth={1.5} /></button>
         </div>
       </div>
     </div>

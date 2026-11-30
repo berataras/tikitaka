@@ -1,16 +1,24 @@
 import { useState } from 'react';
 import { isRecord } from '../../../shared/pattern-core';
-import type { IEditorUi } from './editor.types';
+import type { IEditorUi, IRamp } from './editor.types';
 
 const UI_KEY = 'tikitaka-editor-ui';
+const RAMP: IRamp = { on: false, start: null, target: null, step: 5, every: 2 };
+
+const numOr = <T,>(v: unknown, fallback: T) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+
+function readRamp(v: unknown): IRamp {
+  if (!isRecord(v)) return RAMP;
+  return { on: v.on === true, start: numOr(v.start, null), target: numOr(v.target, null), step: numOr(v.step, RAMP.step), every: numOr(v.every, RAMP.every) };
+}
 
 function readUi(): IEditorUi {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(UI_KEY) ?? 'null');
     const s = isRecord(saved) ? saved : {};
-    return { sideHidden: s.sideHidden === true, cursor: s.cursor !== false, countIn: s.countIn === true };
+    return { sideHidden: s.sideHidden === true, cursor: s.cursor !== false, countIn: s.countIn === true, ramp: readRamp(s.ramp) };
   } catch {
-    return { sideHidden: false, cursor: true, countIn: false };
+    return { sideHidden: false, cursor: true, countIn: false, ramp: RAMP };
   }
 }
 

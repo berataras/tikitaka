@@ -66,7 +66,7 @@ Parent card: [Tikitaka](../index.md)
 - `package.json#main` is `out/main/index.js` for `npm start`. electron-builder copies `out/` to the asar root and sets `extraMetadata.main` to `main/index.js`, so the packaged bridge path stays `app.asar/main/mcp/bridge.js` and old agent configs keep working.
 - `npm run dev` (`vite --mode desktop`) starts the dev server and launches Electron from a small Vite plugin; the CSP meta tag is removed only in the dev server.
 - Tikitaka's own code is under the PolyForm Shield License 1.0.0 (`LICENSE.md`, `license` in `package.json`); `LICENSE.md` is packed into the app. Bundled third-party licenses live in `src/public/licenses/`.
-- Renderer packages (`react`, `react-dom`, `vexflow`, `@base-ui/react`, `@dnd-kit/*`, `clsx`) are bundled, so they are `devDependencies`; only `@modelcontextprotocol/sdk` and `zod` ship as `dependencies`.
+- Renderer packages (`react`, `react-dom`, `vexflow`, `@base-ui/react`, `@dnd-kit/*`, `clsx`, `lucide-react`) are bundled, so they are `devDependencies`; only `@modelcontextprotocol/sdk` and `zod` ship as `dependencies`.
 
 ## Rules to keep
 - The pattern service must be initialised before the window loads: the renderer reads patterns synchronously at startup (`patterns:load`).

@@ -41,7 +41,9 @@ Open the DMG and drag **Tikitaka** into **Applications**.
 - **Expand** the notation (icon at its top right, Esc to go back) to hide the grid and read the whole pattern
 - Hide the pattern sidebar with the panel icon for more room; scrolling stays where you put it while playing
 - **Arrange bars** window: every bar shown as notation; drag to reorder, move earlier / later, duplicate or delete
-- Play once or loop, optional metronome click, optional 3-second count-in before playback starts, live playhead, undo / redo
+- Play once or loop, optional metronome click, optional 3-second count-in (with a click per number) before playback starts, live playhead, undo / redo
+- **Loop range**: loop just the part you are practising. Click a bar in the notation, then drag the handles note by note to widen or narrow the range
+- **Tempo ramp**: while looping, the tempo rises step by step from a start tempo to a target tempo without changing the saved tempo
 - **Pattern library**: create, duplicate, rename and delete patterns; saved patterns also appear under **My Patterns** in Backing Groove
 
 ### Sounds
@@ -136,3 +138,4 @@ Tikitaka is free to download and use for anything, including lessons, rehearsals
 The [Archivo](https://github.com/Omnibus-Type/Archivo) font is used under the SIL Open Font License; see `src/public/licenses/ARCHIVO-LICENSE`.
 Drum notation is drawn with [VexFlow](https://github.com/0xfe/vexflow) 4.2.5 (MIT License); see `src/public/licenses/VEXFLOW-LICENSE`.
 The bar arranger uses [Base UI](https://base-ui.com) (dialog) and [dnd kit](https://dndkit.com) (drag and drop), and class names are built with [clsx](https://github.com/lukeed/clsx), all MIT License; see `BASE-UI-LICENSE`, `DND-KIT-LICENSE` and `CLSX-LICENSE` in `src/public/licenses/`.
+Icons come from [Lucide](https://lucide.dev) (ISC License); see `src/public/licenses/LUCIDE-LICENSE`.

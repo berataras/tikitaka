@@ -11,8 +11,9 @@ import { MetronomeSettings } from './MetronomeSettings';
 import { PracticeTimer } from './PracticeTimer';
 import { BackingGroove } from './BackingGroove';
 import { PracticeTools } from './PracticeTools';
-import { PlayIcon, StopIcon } from '../editor/icons';
 import { useLatest } from '../../hooks/useLatest';
+import { rampBpm } from './tempo-ramp';
+import { Play, Square } from 'lucide-react';
 import type { IMetronomeViewProps, ITrainer } from './metronome.types';
 
 const TRAINER: ITrainer = { ttOn: false, ttStart: '80', ttEnd: '140', ttStep: '5', ttBars: '4', gapOn: false, gapPlay: '2', gapMute: '2' };
@@ -45,10 +46,7 @@ export function MetronomeView({ view, onOpenEditor }: IMetronomeViewProps) {
     engine.onBar = (bar) => {
       const tr = trainerRef.current;
       if (!tr.ttOn || editorOpenRef.current) return;
-      const from = num(tr.ttStart), to = num(tr.ttEnd), step = Math.max(1, num(tr.ttStep)), every = Math.max(1, num(tr.ttBars));
-      const dir = to >= from ? 1 : -1;
-      let v = from + dir * step * Math.floor(bar / every);
-      v = dir > 0 ? Math.min(v, to) : Math.max(v, to);
+      const v = rampBpm(num(tr.ttStart), num(tr.ttEnd), num(tr.ttStep), num(tr.ttBars), bar);
       if (v !== metronomeSettings.get().bpm) metronomeSettings.setBpm(v);
     };
     engine.isBarMuted = (bar) => {
@@ -88,7 +86,7 @@ export function MetronomeView({ view, onOpenEditor }: IMetronomeViewProps) {
         <TempoControls bpm={settings.bpm} onTap={tap} tapRef={buttonRef} />
         <button className="play" aria-label={t('metro.startStop')} onClick={toggle}>
           <span className="play-inner">
-            {running ? <StopIcon /> : <PlayIcon />}
+            {running ? <Square fill="currentColor" strokeWidth={1.5} /> : <Play fill="currentColor" strokeWidth={1.5} />}
           </span>
         </button>
       </main>
