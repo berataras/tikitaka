@@ -1,7 +1,7 @@
 {
   "name": "tikitaka",
   "productName": "Tikitaka",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "license": "PolyForm-Shield-1.0.0",
   "description": "Tikitaka: Electron ile masaüstü metronom",
   "main": "out/main/index.js",
