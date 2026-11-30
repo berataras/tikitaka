@@ -12,7 +12,7 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
 
 const GUIDES: IAgentGuide[] = [
   {
-    id: 'claude-code', name: 'Claude Code', where: 'webAgents.where.terminal',
+    id: 'claude', name: 'Claude', where: 'webAgents.where.terminal',
     snippet: (url, token) => `claude mcp add --transport http tikitaka ${url} --header "Authorization: Bearer ${token}"`,
   },
   {
@@ -20,20 +20,8 @@ const GUIDES: IAgentGuide[] = [
     snippet: (url, token) => `[mcp_servers.tikitaka]\nurl = "${url}"\nhttp_headers = { Authorization = "Bearer ${token}" }`,
   },
   {
-    id: 'cursor', name: 'Cursor', where: 'webAgents.where.cursor',
-    snippet: (url, token) => json({ mcpServers: { tikitaka: { url, headers: { Authorization: `Bearer ${token}` } } } }),
-  },
-  {
-    id: 'vscode', name: 'VS Code', where: 'webAgents.where.vscode',
-    snippet: (url, token) => json({ servers: { tikitaka: { type: 'http', url, headers: { Authorization: `Bearer ${token}` } } } }),
-  },
-  {
     id: 'gemini-cli', name: 'Gemini CLI', where: 'webAgents.where.gemini',
     snippet: (url, token) => json({ mcpServers: { tikitaka: { httpUrl: url, headers: { Authorization: `Bearer ${token}` } } } }),
-  },
-  {
-    id: 'claude-desktop', name: 'Claude Desktop', where: 'webAgents.where.claudeDesktop',
-    snippet: (url, token) => json({ mcpServers: { tikitaka: { command: 'npx', args: ['-y', 'mcp-remote', url, '--header', `Authorization: Bearer ${token}`] } } }),
   },
 ];
 
@@ -56,7 +44,7 @@ export function WebAgentsPanel({ api, open }: { api: ITokensApi; open: boolean }
   const { t, lang } = useI18n();
   const [tokens, setTokens] = useState<IAgentToken[]>([]);
   const [secret, setSecret] = useState<string | null>(null);
-  const [agent, setAgent] = useState<TAgentId>('claude-code');
+  const [agent, setAgent] = useState<TAgentId>('claude');
   const [copied, setCopied] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);

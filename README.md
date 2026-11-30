@@ -73,8 +73,7 @@ Tikitaka opens in English. Pick **Türkçe** under **Settings → Language** to 
 Tikitaka includes an MCP server, so an AI agent can create and edit your drum patterns, e.g.
 *"Write the verse drum pattern of my favourite song in Tikitaka."*
 
-Open the **Settings** tab and press **Connect** next to your agent: Claude Desktop, Claude Code, Codex,
-Cursor, VS Code or Gemini CLI. For other agents press **Copy config** and paste it into their MCP settings.
+Open the **Settings** tab and press **Connect** next to your agent: Claude, Codex or Gemini CLI. For other agents press **Copy config** and paste it into their MCP settings.
 Tikitaka must be open while the agent uses it. Details: [docs/agent-integration.md](docs/agent-integration.md).
 
 ## How it works
@@ -112,7 +111,7 @@ so on first launch right-click the app in Finder and choose **Open**.
 main/            Electron main process in TypeScript (window, single instance, preload)
 main/patterns/   Pattern service and storage (patterns.json)
 main/mcp/        MCP server, Unix socket and the stdio bridge agents start
-main/agents/     "Connect agents" config writers (Claude, Codex, Cursor, VS Code, Gemini CLI)
+main/agents/     "Connect agents" config writers (Claude, Codex, Gemini CLI)
 shared/          Pattern rules, validation and IPC types used by both the main process and the UI
 src/             React + TypeScript interface, built with Vite
   App.tsx        Tabs (Metronome, Drum Editor, Settings)

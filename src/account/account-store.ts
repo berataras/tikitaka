@@ -1,17 +1,17 @@
 import { useSyncExternalStore } from 'react';
 import { isRecord } from '../../shared/pattern-core';
-import type { IAccountState, TSyncState } from '../../shared/account.types';
+import { toUser } from '../../shared/api-client';
+import type { IAccountState, TSyncState, TUsernameError } from '../../shared/account.types';
 
 const api = window.tikitaka.account;
 const SYNC_STATES: TSyncState[] = ['online', 'offline', 'syncing'];
+const USERNAME_ERRORS: TUsernameError[] = ['invalid', 'taken', 'offline', 'failed'];
 const listeners = new Set<() => void>();
 
 function toState(v: unknown): IAccountState {
   if (!isRecord(v)) return { user: null, sync: 'online', pending: 0 };
   const u = v.user;
-  const user = isRecord(u) && typeof u.id === 'string'
-    ? { id: u.id, name: typeof u.name === 'string' ? u.name : '', email: typeof u.email === 'string' ? u.email : '', image: typeof u.image === 'string' ? u.image : null }
-    : null;
+  const user = isRecord(u) && typeof u.id === 'string' ? toUser(u) : null;
   const sync = SYNC_STATES.find((s) => s === v.sync) ?? 'online';
   return { user, sync, pending: typeof v.pending === 'number' ? v.pending : 0 };
 }
@@ -39,6 +39,11 @@ export const accountStore = {
   signIn: async () => set(await api.signIn()),
   signOut: async () => set(await api.signOut()),
   deleteAccount: async () => set(await api.deleteAccount()),
+  updateUsername: async (username: string): Promise<TUsernameError | null> => {
+    const result = await api.updateUsername(username);
+    return USERNAME_ERRORS.find((e) => e === result) ?? null;
+  },
 };
 
 export const useAccount = () => useSyncExternalStore(subscribe, accountStore.get);
+export const useAccountLoaded = () => useSyncExternalStore(subscribe, accountStore.isLoaded);

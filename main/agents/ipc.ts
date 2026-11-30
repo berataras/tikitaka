@@ -26,7 +26,7 @@ export function registerAgentIpc() {
   };
 
   async function describe(client: IAgentClient): Promise<IAgentInfo> {
-    const base = { id: client.id, name: client.name, file: displayPath(client.file) };
+    const base = { id: client.id, name: client.name, file: client.files.map(displayPath).join(', ') };
     try {
       return { ...base, status: await client.status(currentEntry()) };
     } catch (err) {

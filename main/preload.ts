@@ -26,6 +26,7 @@ const api: IDesktopApi = {
     signIn: () => ipcRenderer.invoke('account:sign-in'),
     signOut: () => ipcRenderer.invoke('account:sign-out'),
     deleteAccount: () => ipcRenderer.invoke('account:delete'),
+    updateUsername: (username) => ipcRenderer.invoke('account:username', username),
     onChange: (fn) => {
       const listener = (_event: IpcRendererEvent, state: unknown) => fn(state);
       ipcRenderer.on('account:changed', listener);

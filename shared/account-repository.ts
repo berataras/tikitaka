@@ -1,7 +1,7 @@
 import { errorCode } from './errors';
-import { OFFLINE, UNAUTHORIZED } from './api-client';
+import { OFFLINE, UNAUTHORIZED, toUser } from './api-client';
 import { fixPattern, isArray, isRecord } from './pattern-core';
-import type { IAccountCache, IAccountRepositoryOptions, IAccountState, IAccountUser, TQueuedWrite, TSyncState } from './account.types';
+import type { IAccountCache, IAccountRepositoryOptions, IAccountState, IAccountUser, TQueuedWrite, TSyncState, TUsernameError } from './account.types';
 import type { IPattern } from './pattern.types';
 import type { IPatternRepository, IStoredPatterns, TPatternWrite } from './pattern-service.types';
 
@@ -10,9 +10,7 @@ const RETRY_MS = 5000;
 
 function toCache(raw: unknown): IAccountCache {
   if (!isRecord(raw)) return { user: null, items: [], queue: [] };
-  const user = isRecord(raw.user) && typeof raw.user.id === 'string'
-    ? { id: raw.user.id, name: String(raw.user.name ?? ''), email: String(raw.user.email ?? ''), image: typeof raw.user.image === 'string' ? raw.user.image : null }
-    : null;
+  const user = isRecord(raw.user) && typeof raw.user.id === 'string' ? toUser(raw.user) : null;
   const queue: TQueuedWrite[] = [];
   for (const op of isArray(raw.queue) ? raw.queue : []) {
     if (!isRecord(op)) continue;
@@ -151,6 +149,27 @@ export function createAccountRepository({ client, store, onUnauthorized, pollMs 
     emit();
   }
 
+  async function updateUsername(username: string): Promise<TUsernameError | null> {
+    try {
+      await setUser(await client.updateUsername(username));
+      return null;
+    } catch (err) {
+      const code = errorCode(err);
+      if (code === UNAUTHORIZED) fail(err);
+      if (code === 'invalid_username') return 'invalid';
+      if (code === 'username_taken') return 'taken';
+      return code === OFFLINE ? 'offline' : 'failed';
+    }
+  }
+
+  async function refreshUser() {
+    try {
+      await setUser(await client.me());
+    } catch (err) {
+      if (errorCode(err) === UNAUTHORIZED) fail(err);
+    }
+  }
+
   const repository: IPatternRepository = { load, write };
 
   return {
@@ -159,6 +178,8 @@ export function createAccountRepository({ client, store, onUnauthorized, pollMs 
     stop,
     pull,
     setUser,
+    updateUsername,
+    refreshUser,
     state,
     onState: (fn: (s: IAccountState) => void) => { stateListeners.add(fn); return () => { stateListeners.delete(fn); }; },
     onRemote: (fn: (items: IPattern[]) => void) => { remoteListeners.add(fn); return () => { remoteListeners.delete(fn); }; },

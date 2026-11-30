@@ -4,9 +4,9 @@ id: area.account
 kind: area
 parent: project
 status: active
-summary: "Optional Google account: desktop sign-in through the browser, moving local patterns to the account, the offline queue and the web client that runs the same renderer."
+summary: "Optional Google account: the Sign in / Account tab, username, desktop sign-in through the browser, moving local patterns to the account, the offline queue and the web client that runs the same renderer."
 read_when:
-  - "sign in, sign out, delete account, Google"
+  - "sign in, sign out, delete account, Google, username, avatar, Account tab"
   - "account patterns, sync, offline bar, pending changes"
   - "web app, app.usetikitaka.com, web build, src/web"
   - "TIKITAKA_API_URL, account-token, account-cache.json"
@@ -17,6 +17,7 @@ owns:
   - "shared/account-repository.ts"
   - "shared/api-client.ts"
   - "src/account/"
+  - "src/features/account/"
   - "src/web/"
 entrypoints:
   - "main/account/account.ts#createAccount"
@@ -49,12 +50,16 @@ Parent card: [Tikitaka](../index.md)
 2. First sign-in moves every local pattern to the account (`POST /api/patterns/import`), then empties `patterns.json`. There is no two-way sync between local and account data.
 3. Signed in, `createPatternHub` swaps the service to one backed by `createAccountRepository`: items are cached in `<userData>/account-cache.json`, each change is queued (`PUT` / `DELETE /api/patterns/:id`) and sent in order. Last save wins. The account is read on start, on window focus and every 10 s; remote items replace local ones only when no change is waiting. Network failures set `sync: 'offline'`, retried every 5 s; the renderer shows the offline bar.
 4. Sign-out revokes the desktop token, deletes the token and cache files and swaps back to an empty local store (a fresh install). Unsent changes are lost after a warning. A 401 does the same without the server call.
-5. Web: `npm run build:web` (`vite --mode web`) builds the same renderer with `src/web/main.tsx` as entry and `base: '/app/'`. It checks `/api/me` (cookie session, else `/sign-in`), runs the same service and account repository in the browser (cache in `localStorage`) and installs `window.tikitaka` with `platform: 'web'` and a `tokens` API instead of `agents`.
+5. UI: `App` puts a fourth tab after Settings (⌘4). Signed out it is "Sign in" and opens `SignInCard` (same layout as the web `/sign-in`; the Google button starts the browser flow above). Signed in the tab shows only the avatar (Google image, else the first letter) and opens `AccountView`: profile, `UsernameCard`, Sign out and Delete account. Links with `target="_blank"` open in the system browser through `setWindowOpenHandler`.
+6. Username: every account has a unique `username` (default `tiki-NNNN`, set by the server). `PATCH /api/me { username }` changes it; the repository's `updateUsername` stores the new user and returns `invalid`, `taken`, `offline` or `failed`, which IPC passes as a plain value so the renderer can translate it. Rule: 3–20 characters, `[a-z0-9_-]`, starting with a letter or digit (checked in `UsernameCard` and on the server). The desktop re-reads `/api/me` on start and on window focus so a name changed elsewhere shows up.
+7. Web: `npm run build:web` (`vite --mode web`) builds the same renderer with `src/web/main.tsx` as entry and `base: '/app/'`. It checks `/api/me` (cookie session, else `/sign-in`), runs the same service and account repository in the browser (cache in `localStorage`) and installs `window.tikitaka` with `platform: 'web'` and a `tokens` API instead of `agents`.
 
 ## Rules to keep
 - API base URL: `https://app.usetikitaka.com`, overridden with `TIKITAKA_API_URL` for local servers.
 - `shared/account-repository.ts` is used by both the Electron main process and the browser; keep it free of Node and DOM APIs (only `fetch`, timers and the injected cache store).
-- The renderer branches on `window.tikitaka.platform` only in `SettingsView` (agents panel) and through the `account` API; keep other code platform-free.
+- The renderer branches on `window.tikitaka.platform` only in `SettingsView` (agents panel) and through the `account` API; keep other code platform-free. The web always has a user, so it never shows the Sign in card.
+- `SignInCard` and the web `/sign-in` page share one design; keep the `.auth-*` sizes in `src/styles.css` and in `tikitaka-pro` `app/globals.css` identical.
+- The renderer CSP allows images from `https://*.googleusercontent.com` for avatars; keep it in step if another sign-in provider is added.
 
 ## Links
 - [Patterns](../patterns/index.md)

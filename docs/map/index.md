@@ -20,7 +20,7 @@ Grouping: capability. Reason: one Electron app whose code splits by what it does
 | Metronome | Metronome UI, practice tools, backing grooves and the shared audio engine; read for timing or sound work. | [Metronome](metronome/index.md) |
 | Drum Editor | Step grid, notation, bar arranger and pattern playback in the window; read for editor behaviour. | [Drum Editor](drum-editor/index.md) |
 | Patterns | Pattern rules, validation, storage in `patterns.json` and the renderer store; read for data or format changes. | [Patterns](patterns/index.md) |
-| Account | Optional Google sign-in, moving local patterns to the account, offline queue, and the web build of the renderer; read for login, sync or web work. | [Account](account/index.md) |
+| Account | Sign in / Account tab and username, optional Google sign-in, moving local patterns to the account, offline queue, and the web build of the renderer; read for login, sync or web work. | [Account](account/index.md) |
 | Agent integration | MCP server, stdio bridge, Unix socket, agent config writers; read for anything agents touch. | [Agent integration](agent-integration/index.md) |
 | Settings and language | Tab switching, the Settings tab and English / Turkish texts; read for tabs, settings or any UI text. | [Settings and language](settings/index.md) |
 

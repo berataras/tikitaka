@@ -6,6 +6,7 @@ export function registerAccountIpc(account: ReturnType<typeof createAccount>) {
   ipcMain.handle('account:sign-in', () => account.signIn());
   ipcMain.handle('account:sign-out', () => account.signOut());
   ipcMain.handle('account:delete', () => account.deleteAccount());
+  ipcMain.handle('account:username', (_event, username: unknown) => account.updateUsername(typeof username === 'string' ? username : ''));
 
   account.onChange((state) => {
     BrowserWindow.getAllWindows().forEach((win) => win.webContents.send('account:changed', state));

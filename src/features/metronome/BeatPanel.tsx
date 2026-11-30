@@ -52,11 +52,6 @@ export function BeatPanel({ settings }: { settings: IMetronomeSettings }) {
 
   return (
     <>
-      <div className="view-toggle">
-        <button className={clsx({ active: view === 'bars' })} onClick={() => metronomeSettings.setView('bars')}>{t('metro.bars')}</button>
-        <button className={clsx({ active: view === 'numbers' })} onClick={() => metronomeSettings.setView('numbers')}>{t('metro.numbers')}</button>
-      </div>
-
       <div className={clsx('beat-panel', { numbers: view === 'numbers' })}>
         <div className="beats" ref={beatsRef}>
           {Array.from({ length: beats }, (_, i) => (

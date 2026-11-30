@@ -4,9 +4,9 @@ id: area.settings
 kind: area
 parent: project
 status: active
-summary: "Tab switching, the Settings tab (account, language and agents) and the English / Turkish texts."
+summary: "Tab switching, the Settings tab (language and agents) and the English / Turkish texts."
 read_when:
-  - "tabs, ⌘1 / ⌘2 / ⌘3, which view is open"
+  - "tabs, ⌘1–⌘4, which view is open"
   - "Settings tab layout"
   - "language, Turkish, translations, new UI text"
 owns:
@@ -36,7 +36,7 @@ checks:
 
 # Settings and language
 
-`App` owns the three tabs (Metronome, Drum Editor, Settings) and the offline bar (`SyncBar`). The Settings tab holds the account card (`AccountPanel`), the language choice and the agents panel: `AgentsPanel` on desktop, `WebAgentsPanel` (personal tokens and copyable MCP configs for the HTTP server) on the web. `useI18n` translates every text in the window.
+`App` owns the four tabs (Metronome, Drum Editor, Settings, and Sign in / Account from the [account card](../account/index.md)) and the offline bar (`SyncBar`). The Settings tab holds the language choice and the agents panel: `AgentsPanel` on desktop, `WebAgentsPanel` (personal tokens and copyable MCP configs for the HTTP server) on the web. `useI18n` translates every text in the window.
 
 Parent card: [Tikitaka](../index.md)
 
@@ -44,7 +44,7 @@ Parent card: [Tikitaka](../index.md)
 1. `I18nProvider` reads `localStorage['tikitaka-lang']` (default `en`, no system-language detection) and gives `{ lang, t, setLang }` through context.
 2. Components call `t(key, vars)`. Placeholders look like `{n}`. `TKey` is the union of `en` keys, so a wrong key fails the type check; dynamic keys from outside (agent ids, error codes) are checked with `isKey`.
 3. Choosing a language saves it and re-renders in place, without a reload, and sets `<html lang>`.
-4. The open tab is kept in `sessionStorage['tikitaka-view']` so a reload returns to it. `⌘1`–`⌘3` switch tabs; Space never activates a focused button.
+4. The open tab is kept in `sessionStorage['tikitaka-view']` so a reload returns to it. `⌘1`–`⌘4` switch tabs; Space never activates a focused button.
 
 ## Rules to keep
 - Every key exists in both `en` and `tr`; the `tr` table is typed as `Record<TKey, string>`, so a missing translation is a type error.

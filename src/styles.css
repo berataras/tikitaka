@@ -50,10 +50,6 @@ button.active, .squares button.active, .pills button.active, .chips button.activ
 
 .stage { display: flex; flex-direction: column; align-items: center; justify-content: safe center; padding-top: 6px; overflow-y: auto; padding-bottom: 20px; }
 .stage::-webkit-scrollbar { width: 0; }
-.view-toggle { align-self: center; display: flex; background: #111; border: 1px solid #333; border-radius: 999px; padding: 5px; gap: 2px; }
-.view-toggle button { background: transparent; border-radius: 999px; padding: 10px 18px; font-size: 12px; font-weight: 600; line-height: 16px; color: #bfbfbf; }
-.view-toggle button.active { color: #fff; }
-.view-toggle button.active { background: var(--purple); }
 
 .beat-panel { width: 100%; max-width: 820px; aspect-ratio: 2 / 1; max-height: 32vh; margin-top: 18px; background: var(--stage-panel);
   border-radius: 18px; padding: 20px 20px 40px; display: flex; }
@@ -364,16 +360,40 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px;
   .pe-popover[data-starting-style], .pe-popover[data-ending-style] { transform: none; }
 }
 
-.account-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; background: #2a2a2d; border-radius: 14px; padding: 12px 16px; }
+.app-tabs button.avatar-tab { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; }
+.avatar { display: inline-grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; overflow: hidden; background: #2a2a2d; color: var(--text); font-size: 12px; font-weight: 800; line-height: 1; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-lg { width: 56px; height: 56px; font-size: 22px; }
+.account-profile { display: flex; align-items: center; gap: 16px; }
+.account-profile .account-who { flex: 1; }
+.auth-wrap { display: grid; place-items: center; min-height: 100%; }
+.auth-card { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 440px; padding: 40px 32px; border-radius: 22px; background: var(--panel); text-align: center; }
+.auth-logo { width: 72px; height: 72px; }
+.auth-card h1 { margin: 0; font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -.5px; }
+.auth-card p { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); }
+.auth-google { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; height: 44px; padding: 0 22px; border-radius: 999px; background: #f2f2f5; color: #111; font-size: 14px; font-weight: 700; }
+.auth-google:hover { background: #fff; }
+.auth-google:disabled { opacity: .6; cursor: default; }
+.auth-card .auth-error { color: #ff8a80; }
+.auth-card .auth-legal { font-size: 12px; line-height: 18px; }
+.auth-legal a { color: var(--purple-hot); text-underline-offset: 3px; }
+.username-form { display: flex; align-items: center; gap: 10px; }
+.username-field { flex: 1; display: flex; align-items: center; gap: 2px; height: 44px; padding: 0 14px; border-radius: 12px; background: #2a2a2d; }
+.username-field:focus-within { box-shadow: 0 0 0 2px var(--purple); }
+.username-field span { color: var(--muted); }
+.username-field input { flex: 1; min-width: 0; font: inherit; font-size: 15px; color: var(--text); background: transparent; border: none; outline: none; }
+.username-form .open-btn { height: 44px; }
+.open-btn:disabled { opacity: .4; cursor: default; }
+.username-msg { margin: 10px 0 0; font-size: 13px; color: var(--purple-hot); }
+.username-msg.bad { color: #ff8a80; }
 .account-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .account-who b { font-size: 15px; }
 .account-who span { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .account-sync { flex-shrink: 0; font-size: 13px; color: var(--purple-hot); }
 .account-sync.bad { color: #ff8a80; }
-.account-actions { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.account-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .account-actions button { padding: 0 18px; height: 36px; font-size: 13px; font-weight: 600; border-radius: 999px; }
 .account-actions button:disabled { opacity: .4; cursor: default; }
-.account-wait { font-size: 13px; color: var(--muted); }
 .danger-btn { color: #ff8a80; }
 .sync-bar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 30; max-width: calc(100vw - 32px); padding: 8px 16px; border-radius: 999px; background: #3a2a2a; color: #ffd2cc; font-size: 13px; font-weight: 600; text-align: center; }
 .web-agents-step { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 18px; }

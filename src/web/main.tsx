@@ -63,6 +63,7 @@ async function boot() {
         location.replace('/');
         return repo.state();
       },
+      updateUsername: (username) => repo.updateUsername(username),
       onChange: (fn) => repo.onState(fn),
     },
     tokens: {

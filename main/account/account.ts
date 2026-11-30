@@ -54,7 +54,9 @@ export function createAccount({ dir, apiUrl, current, swap }: IAccountDeps) {
 
   async function restore() {
     token = await tokens.read();
-    if (token) await openSession();
+    if (!token) return;
+    const repo = await openSession();
+    repo.refreshUser().catch(() => {});
   }
 
   async function runSignIn() {
@@ -103,7 +105,12 @@ export function createAccount({ dir, apiUrl, current, swap }: IAccountDeps) {
     signIn,
     signOut,
     deleteAccount,
-    refresh: () => { if (session) session.pull().catch(() => {}); },
+    updateUsername: async (username: string) => (session ? session.updateUsername(username) : 'failed'),
+    refresh: () => {
+      if (!session) return;
+      session.pull().catch(() => {});
+      session.refreshUser().catch(() => {});
+    },
     stop: () => { if (session) session.stop(); },
     onChange: (fn: (s: IAccountState) => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; },
   };

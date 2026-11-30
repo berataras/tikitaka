@@ -6,7 +6,7 @@ parent: project
 status: active
 summary: "Lets AI agents edit Tikitaka patterns over MCP: tools, local transport and one-click agent setup."
 read_when:
-  - "MCP, agent, tool, Claude, Codex, Cursor, VS Code, Gemini CLI"
+  - "MCP, agent, tool, Claude, Codex, Gemini CLI"
   - "agent cannot connect, Tikitaka is not running"
   - "add or change a tool"
   - "remote MCP / cloud plans"

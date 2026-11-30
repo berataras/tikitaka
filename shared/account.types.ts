@@ -7,7 +7,10 @@ export interface IAccountUser {
   name: string;
   email: string;
   image: string | null;
+  username: string;
 }
+
+export type TUsernameError = 'invalid' | 'taken' | 'offline' | 'failed';
 
 export interface IAccountState {
   user: IAccountUser | null;
@@ -52,6 +55,7 @@ export interface IApiClient {
   deletePattern: (id: string) => Promise<void>;
   importPatterns: (items: IPattern[]) => Promise<IPattern[]>;
   deleteAccount: () => Promise<void>;
+  updateUsername: (username: string) => Promise<IAccountUser>;
   signOut: () => Promise<void>;
   exchangeCode: (code: string) => Promise<string>;
   listTokens: () => Promise<IAgentToken[]>;

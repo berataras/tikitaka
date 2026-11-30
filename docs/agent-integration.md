@@ -4,7 +4,7 @@ Status: steps 1–3 built on `feature/mcp-integration`. Pushed only after it wor
 
 ## Goal
 
-Anyone can drive Tikitaka from their own AI agent (Claude, Codex, Cursor, VS Code…), e.g.
+Anyone can drive Tikitaka from their own AI agent (Claude, Codex, Gemini CLI…), e.g.
 "write the verse drum pattern of song X" or "make my rock pattern a half-time feel".
 The agent writes the pattern from its own knowledge; Tikitaka only provides the tools.
 
@@ -56,17 +56,19 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
    - A `revision` field on each pattern prevents silent overwrites when the UI and an agent
      edit at the same time.
 6. **One-click setup: Agents section of the Settings tab.** (Before 1.2 it was a separate **Agents** button.)
-   - Supported: Claude Desktop, Claude Code, Codex, Cursor, VS Code, Gemini CLI. Only well-known agents;
-     everything else uses the **Copy config** button (generic `mcpServers` JSON).
+   - Supported: Claude, Codex, Gemini CLI. Only well-known agents; everything else uses the
+     **Copy config** button (generic `mcpServers` JSON). Cursor and VS Code were dropped in 1.5.0
+     (decision 2026-11-30: Tikitaka users do not use them); entries written earlier stay in their files.
+   - **Claude is one entry.** The UI never splits Claude Desktop and Claude Code. Connect writes
+     to whichever of the two configs is installed, Disconnect removes it from both, and the status
+     is "not connected" while any installed one is missing the entry.
    - Adds or removes only the `tikitaka` entry in each agent's user config:
 
      | Agent | File | Shape |
      |---|---|---|
-     | Claude Desktop | `~/Library/Application Support/Claude/claude_desktop_config.json` | `mcpServers.tikitaka` |
-     | Claude Code | `~/.claude.json` | `mcpServers.tikitaka` |
+     | Claude (desktop app) | `~/Library/Application Support/Claude/claude_desktop_config.json` | `mcpServers.tikitaka` |
+     | Claude (Claude Code) | `~/.claude.json` | `mcpServers.tikitaka` |
      | Codex | `~/.codex/config.toml` | `[mcp_servers.tikitaka]` + `[mcp_servers.tikitaka.env]` |
-     | Cursor | `~/.cursor/mcp.json` | `mcpServers.tikitaka` |
-     | VS Code | `~/Library/Application Support/Code/User/mcp.json` | `servers.tikitaka` with `"type": "stdio"` |
      | Gemini CLI | `~/.gemini/settings.json` | `mcpServers.tikitaka` |
 
    - Config files are edited directly (no agent CLIs), because the CLIs are often not installed.
@@ -82,8 +84,9 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
 7. **Remote MCP (done).** The private server (`tikitaka-pro`) serves the same tool module
    (`shared/mcp-server.ts`) over stateless Streamable HTTP at `https://app.usetikitaka.com/api/mcp`.
    Agents authenticate with a personal Bearer token created in the web app (Settings → Agents);
-   only its hash is stored. OAuth is not supported yet, so Claude Desktop connects through
-   `npx mcp-remote <url> --header "Authorization: Bearer <token>"`. The local bridge stays for
+   only its hash is stored. OAuth is not supported yet, so the web app's guide for Claude shows the
+   `claude mcp add --transport http …` command (Claude Code); the Claude desktop app needs OAuth
+   for custom connectors and is not offered on the web yet. The local bridge stays for
    desktop use; when the desktop app is signed in, local agents write to the account too.
 
 ## Known limits of the pattern format

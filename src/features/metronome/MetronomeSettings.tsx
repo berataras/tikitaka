@@ -3,7 +3,7 @@ import { metronomeSettings } from './metronome-settings';
 import { clsx } from 'clsx';
 import type { TKey } from '../../i18n/i18n.types';
 import type { TSound } from '../../audio/audio.types';
-import type { IMetronomeSettings } from './metronome.types';
+import type { IMetronomeSettings, TBeatView } from './metronome.types';
 
 const BEATS = [1, 2, 3, 4, 5, 6, 7, 8];
 const SUBS = [1, 2, 3, 4];
@@ -12,7 +12,10 @@ const SOUNDS: { value: TSound; label: TKey }[] = [
   { value: 'wood', label: 'metro.woodblock' },
   { value: 'drums', label: 'metro.drumKit' },
 ];
-
+const VIEWS: { value: TBeatView; label: TKey }[] = [
+  { value: 'bars', label: 'metro.bars' },
+  { value: 'numbers', label: 'metro.numbers' },
+];
 
 export function MetronomeSettings({ settings }: { settings: IMetronomeSettings }) {
   const { t } = useI18n();
@@ -34,6 +37,11 @@ export function MetronomeSettings({ settings }: { settings: IMetronomeSettings }
       <h3>{t('metro.soundStyle')}</h3>
       <div className="pills">
         {SOUNDS.map((s) => <button key={s.value} className={clsx({ active: settings.sound === s.value })} onClick={() => metronomeSettings.setSound(s.value)}>{t(s.label)}</button>)}
+      </div>
+
+      <h3>{t('metro.beatView')}</h3>
+      <div className="pills">
+        {VIEWS.map((v) => <button key={v.value} className={clsx({ active: settings.view === v.value })} onClick={() => metronomeSettings.setView(v.value)}>{t(v.label)}</button>)}
       </div>
 
       <h3>{t('metro.volume')}</h3>

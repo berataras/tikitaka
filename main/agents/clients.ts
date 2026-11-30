@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { isRecord } from '../../shared/pattern-core';
 import { CodedError, errorCode } from '../../shared/errors';
-import type { IAgentClient, IClientFormat, IClientSpec, IJsonClientSpec, IMcpEntry, TClientStatus } from './agents.types';
+import type { IAgentClient, IClientFormat, IClientSpec, IMcpEntry, TClientStatus } from './agents.types';
 
 export const SERVER_NAME = 'tikitaka';
 const BACKUP_SUFFIX = '.tikitaka-backup';
@@ -75,21 +75,23 @@ function baseClient({ id, name, file, detect }: IClientSpec, { read, write }: IC
     await writeText(file, write(text, null));
   }
 
-  return { id, name, file, status, connect, disconnect };
+  return { id, name, files: [file], status, connect, disconnect };
 }
 
-function jsonClient({ key = 'mcpServers', toConfig = (entry) => entry, ...spec }: IJsonClientSpec) {
+const JSON_KEY = 'mcpServers';
+
+function jsonClient(spec: IClientSpec) {
   return baseClient(spec, {
     read: (text) => {
-      const servers = parseJson(text)[key];
+      const servers = parseJson(text)[JSON_KEY];
       return isRecord(servers) ? servers[SERVER_NAME] : undefined;
     },
     write: (text, entry) => {
       const data = parseJson(text);
-      const current = data[key];
+      const current = data[JSON_KEY];
       const { [SERVER_NAME]: _old, ...servers } = isRecord(current) ? current : {};
-      const next = entry ? { ...servers, [SERVER_NAME]: toConfig(entry) } : servers;
-      return JSON.stringify({ ...data, [key]: next }, null, 2) + '\n';
+      const next = entry ? { ...servers, [SERVER_NAME]: entry } : servers;
+      return JSON.stringify({ ...data, [JSON_KEY]: next }, null, 2) + '\n';
     },
   });
 }
@@ -137,39 +139,59 @@ function tomlClient(spec: IClientSpec) {
   });
 }
 
+function groupClient({ id, name, parts }: { id: string; name: string; parts: IAgentClient[] }): IAgentClient {
+  async function installedParts(entry: IMcpEntry) {
+    const list: { part: IAgentClient; status: TClientStatus }[] = [];
+    for (const part of parts) {
+      const status = await part.status(entry);
+      if (status !== 'not_installed') list.push({ part, status });
+    }
+    return list;
+  }
+
+  async function status(entry: IMcpEntry): Promise<TClientStatus> {
+    const list = await installedParts(entry);
+    if (!list.length) return 'not_installed';
+    if (list.some((p) => p.status === 'not_connected')) return 'not_connected';
+    return list.some((p) => p.status === 'outdated') ? 'outdated' : 'connected';
+  }
+
+  async function connect(entry: IMcpEntry) {
+    for (const { part } of await installedParts(entry)) await part.connect(entry);
+  }
+
+  async function disconnect() {
+    for (const part of parts) await part.disconnect();
+  }
+
+  return { id, name, files: parts.flatMap((p) => p.files), status, connect, disconnect };
+}
+
 export function createClients() {
   return [
-    jsonClient({
-      id: 'claude-desktop',
-      name: 'Claude Desktop',
-      file: inHome('Library', 'Application Support', 'Claude', 'claude_desktop_config.json'),
-      detect: apps('Claude.app'),
-    }),
-    jsonClient({
-      id: 'claude-code',
-      name: 'Claude Code',
-      file: inHome('.claude.json'),
-      detect: [],
+    groupClient({
+      id: 'claude',
+      name: 'Claude',
+      parts: [
+        jsonClient({
+          id: 'claude-desktop',
+          name: 'Claude Desktop',
+          file: inHome('Library', 'Application Support', 'Claude', 'claude_desktop_config.json'),
+          detect: apps('Claude.app'),
+        }),
+        jsonClient({
+          id: 'claude-code',
+          name: 'Claude Code',
+          file: inHome('.claude.json'),
+          detect: [],
+        }),
+      ],
     }),
     tomlClient({
       id: 'codex',
       name: 'Codex',
       file: inHome('.codex', 'config.toml'),
       detect: [inHome('.codex')],
-    }),
-    jsonClient({
-      id: 'cursor',
-      name: 'Cursor',
-      file: inHome('.cursor', 'mcp.json'),
-      detect: [inHome('.cursor'), ...apps('Cursor.app')],
-    }),
-    jsonClient({
-      id: 'vscode',
-      name: 'VS Code',
-      file: inHome('Library', 'Application Support', 'Code', 'User', 'mcp.json'),
-      detect: [inHome('Library', 'Application Support', 'Code', 'User'), ...apps('Visual Studio Code.app')],
-      key: 'servers',
-      toConfig: (entry) => ({ type: 'stdio', ...entry }),
     }),
     jsonClient({
       id: 'gemini-cli',

@@ -10,7 +10,7 @@ const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
 export function toUser(v: unknown): IAccountUser {
   if (!isRecord(v) || typeof v.id !== 'string') throw new CodedError('bad_response', 'Invalid user.');
-  return { id: v.id, name: str(v.name), email: str(v.email), image: typeof v.image === 'string' ? v.image : null };
+  return { id: v.id, name: str(v.name), email: str(v.email), image: typeof v.image === 'string' ? v.image : null, username: str(v.username) };
 }
 
 function toToken(v: unknown): IAgentToken {
@@ -41,7 +41,8 @@ export function createApiClient({ baseUrl, token }: IApiClientOptions): IApiClie
     const data: unknown = res.status === 204 ? null : await res.json().catch(() => null);
     if (!res.ok) {
       const message = isRecord(data) && typeof data.error === 'string' ? data.error : `Request failed (${res.status}).`;
-      throw new CodedError(res.status >= 500 ? OFFLINE : 'rejected', message);
+      const code = isRecord(data) && typeof data.code === 'string' ? data.code : 'rejected';
+      throw new CodedError(res.status >= 500 ? OFFLINE : code, message);
     }
     return data;
   }
@@ -53,6 +54,7 @@ export function createApiClient({ baseUrl, token }: IApiClientOptions): IApiClie
     deletePattern: async (id: string) => { await request('DELETE', `/api/patterns/${encodeURIComponent(id)}`); },
     importPatterns: async (items: IPattern[]) => toPatterns(await request('POST', '/api/patterns/import', { items })),
     deleteAccount: async () => { await request('DELETE', '/api/account'); },
+    updateUsername: async (username: string) => toUser(await request('PATCH', '/api/me', { username })),
     signOut: async () => { await request('POST', '/api/session/sign-out'); },
     exchangeCode: async (code: string) => {
       const data = await request('POST', '/api/desktop/token', { code });

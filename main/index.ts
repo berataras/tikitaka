@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, shell } from 'electron';
 import { createLocalRepository } from './patterns/local-repository';
 import { createPatternService } from '../shared/pattern-service';
 import { registerPatternIpc } from './patterns/ipc';
@@ -43,6 +43,10 @@ function createWindow() {
       nodeIntegration: false,
       backgroundThrottling: false,
     },
+  });
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://')) shell.openExternal(url).catch((err: unknown) => console.error('open link', err));
+    return { action: 'deny' };
   });
   const loaded = new Promise<void>((resolve) => win.webContents.once('did-finish-load', () => resolve()));
   loadRenderer(win);

@@ -30,6 +30,7 @@ export interface IAccountApi {
   signIn: () => Promise<unknown>;
   signOut: () => Promise<unknown>;
   deleteAccount: () => Promise<unknown>;
+  updateUsername: (username: string) => Promise<unknown>;
   onChange: (fn: (state: unknown) => void) => () => void;
 }
 

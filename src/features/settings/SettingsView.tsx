@@ -1,6 +1,5 @@
 import { useI18n } from '../../i18n/I18nProvider';
 import { AgentsPanel } from './AgentsPanel';
-import { AccountPanel } from './AccountPanel';
 import { WebAgentsPanel } from './WebAgentsPanel';
 import { clsx } from 'clsx';
 import type { TLang } from '../../i18n/i18n.types';
@@ -19,8 +18,6 @@ export function SettingsView({ open }: { open: boolean }) {
     <section className="settings-view" hidden={!open}>
       <div className="settings-inner">
         <h1 className="settings-title">{t('settings.title')}</h1>
-
-        <AccountPanel />
 
         <div className="settings-card">
           <h2>{t('settings.language')}</h2>

@@ -1,1 +1,1 @@
-export type TView = 'metronome' | 'editor' | 'settings';
+export type TView = 'metronome' | 'editor' | 'settings' | 'account';
