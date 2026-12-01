@@ -17,7 +17,7 @@ function isListening(file: string) {
 export async function startMcpSocket(deps: IMcpDeps) {
   const file = socketPath();
   await fs.mkdir(path.dirname(file), { recursive: true });
-  if (await isListening(file)) throw new Error(`Another Tikitaka is already serving ${file}.`);
+  if (await isListening(file)) throw new Error(`Another tikitaka is already serving ${file}.`);
   await fs.rm(file, { force: true });
 
   const server = net.createServer((conn) => {

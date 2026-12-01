@@ -38,7 +38,7 @@ checks:
 
 `App` owns the four tabs (Metronome, Drum Editor, Settings, and Sign in / Account from the [account card](../account/index.md)) and the offline bar (`SyncBar`). The Settings tab holds the language choice and the agents panel: `AgentsPanel` on desktop, `WebAgentsPanel` (personal tokens and copyable MCP configs for the HTTP server) on the web. `useI18n` translates every text in the window.
 
-Parent card: [Tikitaka](../index.md)
+Parent card: [tikitaka](../index.md)
 
 ## Flow and contract
 1. `I18nProvider` reads `localStorage['tikitaka-lang']` (default `en`, no system-language detection) and gives `{ lang, t, setLang }` through context.

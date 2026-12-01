@@ -47,7 +47,7 @@ function parseJson(text: string | null): Record<string, unknown> {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new CodedError('invalid_json', 'This config file is not plain JSON (it may contain comments). Use Copy config and add Tikitaka by hand.');
+    throw new CodedError('invalid_json', 'This config file is not plain JSON (it may contain comments). Use Copy config and add tikitaka by hand.');
   }
   return isRecord(data) ? data : {};
 }

@@ -51,7 +51,7 @@ checks:
 
 Starts the app, owns the single window and the `window.tikitaka` IPC surface, builds the TypeScript sources and turns the repo into signed DMGs for release. It does not hold product logic.
 
-Parent card: [Tikitaka](../index.md)
+Parent card: [tikitaka](../index.md)
 
 ## Flow and contract
 1. `app.requestSingleInstanceLock()`; a second launch only focuses the window.
@@ -65,15 +65,15 @@ Parent card: [Tikitaka](../index.md)
 - `package.json#main` is `out/main/index.js` for `npm start`. electron-builder copies `out/` to the asar root and sets `extraMetadata.main` to `main/index.js`, so the packaged bridge path stays `app.asar/main/mcp/bridge.js` and old agent configs keep working.
 - `npm run build:web` (`vite --mode web`) builds the same renderer for the browser into `out/web` (or `TIKITAKA_WEB_OUT`); `src/main.tsx` and `src/web/main.tsx` both call `mount()` from `src/mount.tsx`.
 - `npm run dev` (`vite --mode desktop`) starts the dev server and launches Electron from a small Vite plugin; the CSP meta tag is removed only in the dev server.
-- Tikitaka's own code is under the PolyForm Shield License 1.0.0 (`LICENSE.md`, `license` in `package.json`); `LICENSE.md` is packed into the app. Bundled third-party licenses live in `src/public/licenses/`.
+- tikitaka's own code is under the PolyForm Shield License 1.0.0 (`LICENSE.md`, `license` in `package.json`); `LICENSE.md` is packed into the app. Bundled third-party licenses live in `src/public/licenses/`.
 - Renderer packages (`react`, `react-dom`, `vexflow`, `@base-ui/react`, `@dnd-kit/*`, `clsx`, `lucide-react`) are bundled, so they are `devDependencies`; only `@modelcontextprotocol/sdk` and `zod` ship as `dependencies`.
 
 ## Rules to keep
 - The pattern service must be initialised before the window loads: the renderer reads patterns synchronously at startup (`patterns:load`).
 - The preload runs sandboxed: it may import only `electron` (type imports are fine).
 - `build.files` must keep `out/` mapped to `.`, plus `build/icon.png` and `package.json`.
-- Release steps: bump `version` in `package.json` (and `npm install --package-lock-only`), `APPLE_KEYCHAIN_PROFILE=tikitaka npm run dist` → `dist/Tikitaka-<version>-arm64.dmg` and `-x64.dmg`, then `gh release create v<version>` with both DMGs and notes in the style of earlier releases.
-- Signing: electron-builder picks the "Developer ID Application" certificate from the login keychain and notarizes through the `notarytool` keychain profile `tikitaka` (no secrets in the repo). Without the env var the build is signed but not notarized. Codesign and notarization need network access and take several minutes. Check with `spctl -a -vvv -t install dist/mac-arm64/Tikitaka.app` (expect `source=Notarized Developer ID`) and `xcrun stapler validate`. The DMG itself is not signed; the stapled app inside is what Gatekeeper checks. The 1.2.0 release assets were replaced with signed builds; earlier releases stay unsigned.
+- Release steps: bump `version` in `package.json` (and `npm install --package-lock-only`), `APPLE_KEYCHAIN_PROFILE=tikitaka npm run dist` → `dist/tikitaka-<version>-arm64.dmg` and `-x64.dmg`, then `gh release create v<version>` with both DMGs and notes in the style of earlier releases.
+- Signing: electron-builder picks the "Developer ID Application" certificate from the login keychain and notarizes through the `notarytool` keychain profile `tikitaka` (no secrets in the repo). Without the env var the build is signed but not notarized. Codesign and notarization need network access and take several minutes. Check with `spctl -a -vvv -t install dist/mac-arm64/tikitaka.app` (expect `source=Notarized Developer ID`) and `xcrun stapler validate`. The DMG itself is not signed; the stapled app inside is what Gatekeeper checks. The 1.2.0 release assets were replaced with signed builds; earlier releases stay unsigned.
 - For an unsigned local check of the bundle: `npx electron-builder --mac dir --arm64 -c.mac.identity=null -c.directories.output=<tmp>`.
 - Manual testing without touching real data: run Electron with `--user-data-dir=<tmp>`, `TIKITAKA_SOCKET=<short path>` and `TIKITAKA_AGENT_HOME=<tmp>`; add `TIKITAKA_API_URL=http://localhost:3200` to use a local API.
 

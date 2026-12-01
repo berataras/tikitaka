@@ -43,7 +43,7 @@ checks:
 
 Signing in is optional on desktop and required on the web. The server (accounts, Postgres, HTTP MCP) lives in the private `tikitaka-pro` repository; this repository holds the clients.
 
-Parent card: [Tikitaka](../index.md)
+Parent card: [tikitaka](../index.md)
 
 ## Flow and contract
 1. Desktop sign-in: `waitForBrowserSignIn` opens `<api>/desktop/sign-in?port&state` in the system browser and waits on `127.0.0.1:<port>/callback` (5 min). The one-time code is exchanged at `POST /desktop/token` for a desktop token, stored with `safeStorage` in `<userData>/account-token`.

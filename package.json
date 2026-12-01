@@ -1,9 +1,9 @@
 {
   "name": "tikitaka",
-  "productName": "Tikitaka",
+  "productName": "tikitaka",
   "version": "1.6.0",
   "license": "PolyForm-Shield-1.0.0",
-  "description": "Tikitaka: Electron ile masaüstü metronom",
+  "description": "tikitaka: Electron ile masaüstü metronom",
   "main": "out/main/index.js",
   "scripts": {
     "build:main": "tsc -p tsconfig.main.json",
@@ -36,7 +36,7 @@
   },
   "build": {
     "appId": "com.berat.tikitaka",
-    "productName": "Tikitaka",
+    "productName": "tikitaka",
     "files": [
       {
         "from": "out",

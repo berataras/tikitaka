@@ -8,7 +8,7 @@ import type { IMcpDeps } from './mcp-server.types';
 const SOURCE = 'mcp';
 const SPB_VALUES = DIVISIONS.map((d) => d.spb);
 
-export const FORMAT_DOC = `# Tikitaka pattern format
+export const FORMAT_DOC = `# tikitaka pattern format
 
 A pattern is a drum groove made of bars. Every bar has the same grid.
 
@@ -73,13 +73,13 @@ export function createMcpServer({ service, version }: IMcpDeps) {
 
   server.registerResource('pattern-format', 'tikitaka://docs/pattern-format', {
     title: 'Pattern format',
-    description: 'How Tikitaka drum patterns are written',
+    description: 'How tikitaka drum patterns are written',
     mimeType: 'text/markdown',
   }, async (uri) => ({ contents: [{ uri: uri.href, mimeType: 'text/markdown', text: FORMAT_DOC }] }));
 
   server.registerTool('list_patterns', {
     title: 'List patterns',
-    description: 'List the drum patterns saved in Tikitaka.',
+    description: 'List the drum patterns saved in tikitaka.',
     inputSchema: {},
   }, () => run(() => service.list().map(summary)));
 

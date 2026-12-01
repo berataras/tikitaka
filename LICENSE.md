@@ -1,6 +1,6 @@
 Required Notice: Copyright Berat Aras (https://github.com/berataras/tikitaka)
 
-Licensor Line of Business: Tikitaka metronome and drum pattern editor for macOS (https://github.com/berataras/tikitaka)
+Licensor Line of Business: tikitaka metronome and drum pattern editor for macOS (https://github.com/berataras/tikitaka)
 
 # PolyForm Shield License 1.0.0
 

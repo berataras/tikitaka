@@ -20,20 +20,20 @@ function connect() {
 
 function appBundle() {
   const match = process.execPath.match(/^(.*?\.app)\//);
-  return match && path.basename(match[1]) === 'Tikitaka.app' ? match[1] : null;
+  return match && path.basename(match[1]).toLowerCase() === 'tikitaka.app' ? match[1] : null;
 }
 
 async function connectOrLaunch() {
   try { return await connect(); } catch {}
   const bundle = appBundle();
-  if (!bundle) throw new Error('Tikitaka is not running. Open Tikitaka and try again.');
+  if (!bundle) throw new Error('tikitaka is not running. Open tikitaka and try again.');
   const { ELECTRON_RUN_AS_NODE: _nodeMode, ...env } = process.env;
   spawn('open', [bundle], { detached: true, stdio: 'ignore', env }).unref();
   for (let waited = 0; waited < LAUNCH_WAIT_MS; waited += RETRY_MS) {
     await wait(RETRY_MS);
     try { return await connect(); } catch {}
   }
-  throw new Error('Tikitaka did not start in time. Open Tikitaka and try again.');
+  throw new Error('tikitaka did not start in time. Open tikitaka and try again.');
 }
 
 connectOrLaunch()

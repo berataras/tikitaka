@@ -27,9 +27,10 @@ Skills that only make sense for this project live in this repository at `docs/sk
 - Do map upkeep together with the task; do not re-read the whole repository or every card on each task.
 - This file grants no extra permission to install packages, send data outside, commit, push or deploy. Follow the user's current instructions and the environment's permissions.
 
-## Tikitaka rules
+## tikitaka rules
 
-- Tikitaka is a macOS desktop app built with Electron. Everything is TypeScript (strict, never `any`, no type casts; follow the shared `typescript` skill: `I`/`T` prefixes, types in `*.types.ts` files).
+- The name is always written in lowercase: `tikitaka`, also at the start of a sentence and as the macOS app name (`productName`, so the bundle is `tikitaka.app` and the DMGs are `tikitaka-<version>-<arch>.dmg`). This covers UI text in both languages, docs, the website and release titles. Code identifiers keep their own casing rules (for example `TTikitakaApi`).
+- tikitaka is a macOS desktop app built with Electron. Everything is TypeScript (strict, never `any`, no type casts; follow the shared `typescript` skill: `I`/`T` prefixes, types in `*.types.ts` files).
 - Folders: `main/` is the Electron main process and preload (compiled by `tsc -p tsconfig.main.json`), `src/` is the React 19 renderer (built by Vite from `src/index.html`), `shared/` holds the pattern rules and IPC types that both sides import. Build output goes to `out/` (git-ignored); the packaged app maps `out/` to the asar root, so the agent bridge stays at `app.asar/main/mcp/bridge.js`.
 - The renderer runs with `contextIsolation: true` and `nodeIntegration: false`. It reaches the main process only through `window.tikitaka` from `main/preload.ts` (IPC, typed by `shared/ipc.types.ts`). The preload may import only `electron` (sandbox). Do not add Node access to the renderer.
 - Patterns are owned by the main process and stored in `<userData>/patterns.json`, or in the user's account when signed in (see the [account card](docs/map/account/index.md); the server is in the private `tikitaka-pro` repository). The same renderer also runs in the browser (`npm run build:web`), where `window.tikitaka` is created by `src/web/main.tsx` instead of the preload. The renderer changes them only through `patternStore` (`src/patterns/pattern-store.ts`): `update` for in-progress edits, `persist` to save. Metronome settings and the selected pattern stay in `localStorage` (UI state only).

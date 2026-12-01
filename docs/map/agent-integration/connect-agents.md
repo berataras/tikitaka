@@ -37,7 +37,7 @@ The Agents section of the **Settings** tab lists three agents (Claude, Codex, Ge
 Parent card: [Agent integration](index.md)
 
 ## Flow and contract
-1. `agents:list` asks each client for its status: connected, outdated (entry points to another Tikitaka path), not connected, not installed.
+1. `agents:list` asks each client for its status: connected, outdated (entry points to another tikitaka path), not connected, not installed.
 2. Connect writes `currentEntry()` (this binary + bridge path + `ELECTRON_RUN_AS_NODE`; packaged: `app.asar/main/mcp/bridge.js`, from source: `out/main/mcp/bridge.js`) under the `tikitaka` key; Disconnect removes only that key.
 3. JSON clients use `mcpServers`; Codex edits only the `[mcp_servers.tikitaka]` tables in `config.toml`.
 4. Claude is a `groupClient` over two JSON clients (the Claude app's `claude_desktop_config.json` and Claude Code's `~/.claude.json`): Connect writes every installed one, Disconnect clears both, status is the weakest of the installed ones. The UI shows it only as "Claude".

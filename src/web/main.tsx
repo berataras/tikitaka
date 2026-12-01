@@ -15,7 +15,7 @@ function showError() {
   if (!root) return;
   const box = document.createElement('div');
   box.className = 'boot-error';
-  box.textContent = 'Tikitaka could not reach the server. Check your connection and reload the page.';
+  box.textContent = 'tikitaka could not reach the server. Check your connection and reload the page.';
   root.replaceChildren(box);
 }
 

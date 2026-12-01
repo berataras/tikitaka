@@ -35,7 +35,7 @@ checks:
 
 One source of truth for drum patterns: rules and types in `shared/`, data owned by the main-process service, and a renderer store (`patternStore`) that saves through IPC.
 
-Parent card: [Tikitaka](../index.md)
+Parent card: [tikitaka](../index.md)
 
 ## Flow and contract
 1. A pattern is `IPattern`: `{ id, name, bpm, beats, spb, revision, bars: [{ tracks: { <key>: '.xXg…' }, sticking: '.RL…' }] }`; each string has `beats * spb` steps.

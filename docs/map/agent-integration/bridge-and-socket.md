@@ -6,7 +6,7 @@ parent: area.agent-integration
 status: active
 summary: "Dependency-free stdio bridge that agents start, and the Unix socket server inside the app."
 read_when:
-  - "agent says Tikitaka is not running or did not start in time"
+  - "agent says tikitaka is not running or did not start in time"
   - "socket path, permissions, stale mcp.sock"
   - "ELECTRON_RUN_AS_NODE, asar, packaged bridge path"
 owns:
@@ -26,18 +26,18 @@ relations:
     reason: "Each accepted socket connection gets its own MCP server over a stdio transport on the socket."
     evidence: "main/mcp/socket-server.ts#startMcpSocket"
 checks:
-  - "echo '{}' | node out/main/mcp/bridge.js  (prints 'Tikitaka is not running' when the app is closed)"
+  - "echo '{}' | node out/main/mcp/bridge.js  (prints 'tikitaka is not running' when the app is closed)"
 ---
 
 # Bridge and socket
 
-Agents run the app's own binary in Node mode (`ELECTRON_RUN_AS_NODE=1`) with `app.asar/main/mcp/bridge.js` (compiled from `main/mcp/bridge.ts`; electron-builder maps `out/` to the asar root so this path did not change with the TypeScript move), so no window or Dock icon appears. The bridge only pipes stdin/stdout to `~/Library/Application Support/Tikitaka/mcp.sock`.
+Agents run the app's own binary in Node mode (`ELECTRON_RUN_AS_NODE=1`) with `app.asar/main/mcp/bridge.js` (compiled from `main/mcp/bridge.ts`; electron-builder maps `out/` to the asar root so this path did not change with the TypeScript move), so no window or Dock icon appears. The bridge only pipes stdin/stdout to `~/Library/Application Support/tikitaka/mcp.sock`.
 
 Parent card: [Agent integration](index.md)
 
 ## Flow and contract
-1. Bridge connects to the socket; on failure it runs `open Tikitaka.app` and retries every 300 ms for up to 15 s.
-2. Only a bundle named `Tikitaka.app` is launched (a dev run under `Electron.app` exits with an error instead).
+1. Bridge connects to the socket; on failure it runs `open tikitaka.app` and retries every 300 ms for up to 15 s.
+2. Only a bundle named `tikitaka.app` is launched (a dev run under `Electron.app` exits with an error instead).
 3. The app removes a stale socket file at startup, listens, sets mode `0600`, and removes the file on `will-quit`.
 4. `TIKITAKA_SOCKET` overrides the path for both sides (isolated testing).
 

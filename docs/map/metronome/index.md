@@ -39,7 +39,7 @@ checks:
 
 The Metronome tab and the single `engine` (`MetronomeEngine`) that every sound in the app goes through, including Drum Editor playback.
 
-Parent card: [Tikitaka](../index.md)
+Parent card: [tikitaka](../index.md)
 
 ## Flow and contract
 1. `engine.start(opts)` runs a lookahead scheduler (`opts.grooveStep` lets the Drum Editor start mid-pattern): a timer wakes every 25 ms and schedules steps about 120 ms ahead on the `AudioContext` clock.

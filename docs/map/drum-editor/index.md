@@ -47,7 +47,7 @@ checks:
 
 Edits one pattern at a time on a step grid with notation above it, and plays it through the audio engine.
 
-Parent card: [Tikitaka](../index.md)
+Parent card: [tikitaka](../index.md)
 
 ## Parts
 - `EditorView` wires everything: current pattern (`patternStore` active item), undo, playback. `useEditorUi` keeps the saved UI preferences and `useEditorShortcuts` the keyboard (Space, ⌘Z / ⇧⌘Z / ⌘Y, Escape).

@@ -4,10 +4,10 @@ id: area.agent-integration
 kind: area
 parent: project
 status: active
-summary: "Lets AI agents edit Tikitaka patterns over MCP: tools, local transport and one-click agent setup."
+summary: "Lets AI agents edit tikitaka patterns over MCP: tools, local transport and one-click agent setup."
 read_when:
   - "MCP, agent, tool, Claude, Codex, Gemini CLI"
-  - "agent cannot connect, Tikitaka is not running"
+  - "agent cannot connect, tikitaka is not running"
   - "add or change a tool"
   - "remote MCP / cloud plans"
 owns:
@@ -32,9 +32,9 @@ checks:
 
 # Agent integration
 
-Gives any MCP agent a small, pattern-level tool set while Tikitaka is open, with no network port. Decisions, the tool list and the manual config live in `docs/agent-integration.md`; this card routes to the code.
+Gives any MCP agent a small, pattern-level tool set while tikitaka is open, with no network port. Decisions, the tool list and the manual config live in `docs/agent-integration.md`; this card routes to the code.
 
-Parent card: [Tikitaka](../index.md)
+Parent card: [tikitaka](../index.md)
 
 ## Child cards
 - [MCP server and tools](mcp-server.md) — tool definitions and format instructions.

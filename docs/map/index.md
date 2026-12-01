@@ -6,9 +6,9 @@ status: active
 summary: "macOS desktop metronome and drum editor (Electron, React, TypeScript) that AI agents can also edit over MCP."
 ---
 
-# Tikitaka
+# tikitaka
 
-Tikitaka gives drummers and musicians a precise metronome with practice tools and a step-grid drum editor with live notation. Since 1.1.0 an AI agent can create and edit drum patterns through a built-in MCP server. The code is TypeScript: an Electron main process in `main/`, a React renderer in `src/` and shared pattern rules in `shared/`.
+tikitaka gives drummers and musicians a precise metronome with practice tools and a step-grid drum editor with live notation. Since 1.1.0 an AI agent can create and edit drum patterns through a built-in MCP server. The code is TypeScript: an Electron main process in `main/`, a React renderer in `src/` and shared pattern rules in `shared/`.
 
 ## Organisation
 Grouping: capability. Reason: one Electron app whose code splits by what it does (timing, editing, pattern storage, agent access, app shell) rather than by separate deployables. The renderer folders follow the same split (`src/features/metronome`, `src/features/editor`, `src/features/settings`).

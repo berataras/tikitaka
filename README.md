@@ -1,17 +1,64 @@
-# Tikitaka
+<p align="center">
+  <img src="build/icon.svg" width="88" height="88" alt="" />
+</p>
 
-Tikitaka is a clean, precise desktop metronome and drum editor for macOS, built with Electron and the Web Audio API. It has two tabs: **Metronome** and **Drum Editor**. Every sound is scheduled ahead on the audio clock, so the beat stays rock-solid even when the interface is busy. On top of the basic click it gives you per-beat accents, subdivisions, genre backing grooves and a set of practice tools: a practice timer, a tempo trainer and a gap trainer. The Drum Editor lets you write your own grooves and fills on a step grid with live drum notation, and your patterns can be played back as backing grooves in the Metronome.
+<h1 align="center">tikitaka</h1>
 
-![Tikitaka screenshot](docs/screenshot.png)
+<p align="center"><b>Practise in time. Write your grooves.</b></p>
+
+<p align="center">
+  tikitaka is a precise metronome and drum editor for macOS. Every click is scheduled on the audio clock, so the beat holds steady while you play.
+</p>
+
+<p align="center">
+  <a href="https://github.com/berataras/tikitaka/releases/latest"><b>Download for macOS</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://app.usetikitaka.com">Open the web app</a>
+  &nbsp;·&nbsp;
+  <a href="https://usetikitaka.com">Website</a>
+</p>
+
+![The tikitaka metronome at 96 BPM with the first beat lit and backing grooves open in the settings panel](docs/screenshot.png)
+
+## A metronome built for practice
+
+Accent any beat, switch between eighths, triplets and sixteenths, and play along with backing grooves in twelve genres. A practice timer, a tempo trainer and a gap trainer keep every session focused.
+
+| **30–300** | **12** | **3** |
+| :-- | :-- | :-- |
+| BPM, with tap tempo | genres of backing grooves | practice tools |
+
+## Write a groove. Read it as notation.
+
+Paint notes on a step grid with accents and ghost notes, and watch them land on a percussion staff as you go. Loop the bars you are learning, ramp the tempo, and play your patterns back as grooves in the metronome.
+
+![The tikitaka Drum Editor playing a four-bar funk groove, with notation above the step grid](docs/drum-editor.png)
+
+## Let your AI agent write the beat
+
+tikitaka has a built-in MCP server. Connect your agent from Settings in one click on the Mac, or with a personal token from the web app, then ask for a pattern in plain words.
+
+> Write a four-bar funk groove at 96 BPM with a tom fill at the end.
+
+Works with **Claude**, **Codex** and **Gemini CLI**. Other agents can use **Copy config**. Details: [docs/agent-integration.md](docs/agent-integration.md).
+
+<p align="center">
+  <img src="docs/agents.png" width="560" alt="An AI agent writes a four-bar funk groove with a tom fill into the tikitaka Drum Editor over MCP" />
+</p>
+
+## Where tikitaka runs
+
+- **macOS**: Apple Silicon and Intel. Signed and notarized by Apple.
+- **Web**: the same metronome and editor in your browser at [app.usetikitaka.com](https://app.usetikitaka.com). Sign in with Google and your patterns follow you to the Mac app.
 
 ## Download
 
 Get the latest version from the **[Releases page](https://github.com/berataras/tikitaka/releases/latest)**:
 
-- **Apple Silicon** (M1/M2/M3/M4…): `Tikitaka-<version>-arm64.dmg`
-- **Intel**: `Tikitaka-<version>-x64.dmg`
+- **Apple Silicon** (M1/M2/M3/M4…): `tikitaka-<version>-arm64.dmg`
+- **Intel**: `tikitaka-<version>-x64.dmg`
 
-Open the DMG and drag **Tikitaka** into **Applications**.
+Open the DMG and drag **tikitaka** into **Applications**.
 
 ## Features
 
@@ -21,7 +68,7 @@ Open the DMG and drag **Tikitaka** into **Applications**.
 - **Tempo marking**: shows the classical name for the current tempo (Largo, Adagio, Allegro, Presto…)
 - **Beats**: 1–8 beats per bar; click a beat to cycle it through accent → normal → ghost → mute
 - **Subdivision**: quarter notes, eighths, triplets, sixteenths
-- **Views**: Bars or Numbers
+- **Beat display**: Bars or Numbers, chosen in the settings panel
 - **Sound styles**: Classic Click, Woodblock, Drum Kit
 - **Volume** control
 - **Practice Timer**: 1 / 3 / 5 / 10 minutes, stops automatically
@@ -30,8 +77,6 @@ Open the DMG and drag **Tikitaka** into **Applications**.
 - **Gap Trainer**: play N bars, mute N bars, to check your inner time
 
 ### Drum Editor
-
-![Drum Editor](docs/drum-editor.png)
 
 - **Step grid** with 11 drums (crash, ride, hi-hat, open hi-hat, high / mid / floor tom, snare, cross stick, kick, hi-hat pedal) and a sticking row (R / L)
 - Click to add a note, Shift-click for an accent, Option-click for a ghost note, drag to paint
@@ -46,6 +91,16 @@ Open the DMG and drag **Tikitaka** into **Applications**.
 - **Tempo ramp**: while looping, the tempo rises step by step from a start tempo to a target tempo without changing the saved tempo
 - **Pattern library**: create, duplicate, rename and delete patterns; saved patterns also appear under **My Patterns** in Backing Groove
 
+### Any window size
+
+- Make the window narrow and nothing piles up: the metronome settings open as a sheet from the bottom, the pattern list opens as a drawer, and the Drum Editor controls fold into one row with a settings sheet.
+
+### Account (optional)
+
+- The **Sign in** tab (⌘4) signs you in with Google in your browser. Your local patterns move to your account on the first sign-in.
+- Changes made offline are saved and sent when you are back online.
+- Every account gets a username you can change in the **Account** tab, where you can also sign out or delete the account.
+
 ### Sounds
 
 - The clicks (Classic Click, Woodblock) are synthesized in real time.
@@ -58,7 +113,7 @@ Open the DMG and drag **Tikitaka** into **Applications**.
 
 ### Keyboard shortcuts
 
-- **Tabs**: ⌘1 Metronome, ⌘2 Drum Editor, ⌘3 Settings
+- **Tabs**: ⌘1 Metronome, ⌘2 Drum Editor, ⌘3 Settings, ⌘4 Sign in / Account
 - **Metronome**: Space start / stop, ← / → ±1 BPM, ↑ / ↓ ±5 BPM, T tap tempo, E Drum Editor
 - **Drum Editor**: Space play / stop, ⌘Z / ⇧⌘Z undo / redo, Esc close a window or leave expanded notation
 
@@ -66,15 +121,12 @@ Settings and patterns are saved automatically.
 
 ### Language
 
-Tikitaka opens in English. Pick **Türkçe** under **Settings → Language** to switch the interface to Turkish.
+tikitaka opens in English. Pick **Türkçe** under **Settings → Language** to switch the interface to Turkish.
 
-### Use Tikitaka from your AI agent
-
-Tikitaka includes an MCP server, so an AI agent can create and edit your drum patterns, e.g.
-*"Write the verse drum pattern of my favourite song in Tikitaka."*
+### AI agents
 
 Open the **Settings** tab and press **Connect** next to your agent: Claude, Codex or Gemini CLI. For other agents press **Copy config** and paste it into their MCP settings.
-Tikitaka must be open while the agent uses it. Details: [docs/agent-integration.md](docs/agent-integration.md).
+tikitaka must be open while the agent uses it. In the web app, create a personal token under **Settings → Agents** instead.
 
 ## How it works
 
@@ -114,12 +166,12 @@ main/mcp/        MCP server, Unix socket and the stdio bridge agents start
 main/agents/     "Connect agents" config writers (Claude, Codex, Gemini CLI)
 shared/          Pattern rules, validation and IPC types used by both the main process and the UI
 src/             React + TypeScript interface, built with Vite
-  App.tsx        Tabs (Metronome, Drum Editor, Settings)
+  App.tsx        Tabs (Metronome, Drum Editor, Settings, Account)
   audio/         Audio engine: lookahead scheduler, synthesized clicks, drum sample playback
   notation/      Drum notation rendering (VexFlow)
   patterns/      Pattern store in the window, backed by the main-process service
   i18n/          English / Turkish texts
-  features/      metronome/, editor/ and settings/ screens
+  features/      metronome/, editor/, settings/ and account/ screens
   public/sounds/ Drum samples (see Sounds)
   fonts/         Archivo font files
 scripts/         make-drum-sounds.js: builds src/public/sounds/ from a folder of <key>.mp3 / .wav files
@@ -130,7 +182,7 @@ AGENTS.md        Working instructions for AI coding agents
 
 ## License
 
-Tikitaka is free to download and use for anything, including lessons, rehearsals and other paid work. The source is available under the [PolyForm Shield License 1.0.0](LICENSE.md): you may read, change and share it, but you may not use it to build or sell a product that competes with Tikitaka. Third-party components keep their own licenses (see Credits).
+tikitaka is free to download and use for anything, including lessons, rehearsals and other paid work. The source is available under the [PolyForm Shield License 1.0.0](LICENSE.md): you may read, change and share it, but you may not use it to build or sell a product that competes with tikitaka. Third-party components keep their own licenses (see Credits).
 
 ## Credits
 

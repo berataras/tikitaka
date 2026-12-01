@@ -4,21 +4,21 @@ Status: steps 1–3 built on `feature/mcp-integration`. Pushed only after it wor
 
 ## Goal
 
-Anyone can drive Tikitaka from their own AI agent (Claude, Codex, Gemini CLI…), e.g.
+Anyone can drive tikitaka from their own AI agent (Claude, Codex, Gemini CLI…), e.g.
 "write the verse drum pattern of song X" or "make my rock pattern a half-time feel".
-The agent writes the pattern from its own knowledge; Tikitaka only provides the tools.
+The agent writes the pattern from its own knowledge; tikitaka only provides the tools.
 
 ## Decisions
 
 1. **Protocol: MCP.** One standard that every major agent supports.
-2. **The app must be open.** Working while Tikitaka is closed is not a requirement.
+2. **The app must be open.** Working while tikitaka is closed is not a requirement.
    If the app is closed, the bridge launches the installed app and waits for it (up to 15 s).
-   When it cannot (e.g. running from source), it exits with "Tikitaka is not running".
+   When it cannot (e.g. running from source), it exits with "tikitaka is not running".
 3. **Transport: stdio bridge + Unix socket, no network port.**
    - The agent starts the bridge `app.asar/main/mcp/bridge.js` (source `main/mcp/bridge.ts`) with the app's own binary in Node mode
      (`ELECTRON_RUN_AS_NODE=1`), so no window or Dock icon appears for it. The bridge has no
      dependencies and only pipes stdin / stdout to the socket.
-   - The socket is `~/Library/Application Support/Tikitaka/mcp.sock` (mode 0600).
+   - The socket is `~/Library/Application Support/tikitaka/mcp.sock` (mode 0600).
      `TIKITAKA_SOCKET` overrides the path for both sides (used for isolated testing).
    - The MCP server itself runs in the app's main process (`main/mcp/socket-server.ts`):
      one MCP session per socket connection.
@@ -58,7 +58,7 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
 6. **One-click setup: Agents section of the Settings tab.** (Before 1.2 it was a separate **Agents** button.)
    - Supported: Claude, Codex, Gemini CLI. Only well-known agents; everything else uses the
      **Copy config** button (generic `mcpServers` JSON). Cursor and VS Code were dropped in 1.5.0
-     (decision 2026-11-30: Tikitaka users do not use them); entries written earlier stay in their files.
+     (decision 2026-11-30: tikitaka users do not use them); entries written earlier stay in their files.
    - **Claude is one entry.** The UI never splits Claude Desktop and Claude Code. Connect writes
      to whichever of the two configs is installed, Disconnect removes it from both, and the status
      is "not connected" while any installed one is missing the entry.
@@ -76,7 +76,7 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
      JSON with comments is not rewritten; the user is told to use Copy config instead.
      Codex TOML is edited as text: only the `mcp_servers.tikitaka` tables are replaced, the rest
      of the file stays byte for byte.
-   - Status per agent: connected, points to an old Tikitaka location (app moved → Reconnect),
+   - Status per agent: connected, points to an old tikitaka location (app moved → Reconnect),
      not connected, not found on this Mac (sorted last).
    - Code: `main/agents/clients.ts` (readers / writers), `main/agents/ipc.ts`, `src/features/settings/AgentsPanel.tsx`.
    - User-facing texts (status, per-agent hints, errors) are translated in the renderer (`src/i18n/dictionary.ts`); the main process returns status values and error codes such as `invalid_json`.
@@ -100,8 +100,8 @@ The agent writes the pattern from its own knowledge; Tikitaka only provides the 
 {
   "mcpServers": {
     "tikitaka": {
-      "command": "/Applications/Tikitaka.app/Contents/MacOS/Tikitaka",
-      "args": ["/Applications/Tikitaka.app/Contents/Resources/app.asar/main/mcp/bridge.js"],
+      "command": "/Applications/tikitaka.app/Contents/MacOS/tikitaka",
+      "args": ["/Applications/tikitaka.app/Contents/Resources/app.asar/main/mcp/bridge.js"],
       "env": { "ELECTRON_RUN_AS_NODE": "1" }
     }
   }
@@ -114,7 +114,7 @@ From source: `"command": "node", "args": ["<repo>/out/main/mcp/bridge.js"]` whil
 ## Plan
 
 1. Done: extract `PatternService` + `LocalRepository`, move storage out of the renderer, migrate `localStorage`.
-2. Done: tool module + `Tikitaka --mcp` stdio bridge + Unix socket in the main process (play / stop removed after 1.2).
+2. Done: tool module + `tikitaka --mcp` stdio bridge + Unix socket in the main process (play / stop removed after 1.2).
 3. Done: "Connect agents" screen (Claude Desktop, Claude Code first).
 4. Done: account backend, account repository and remote MCP with personal tokens.
 5. Later: OAuth for remote MCP, so agents can connect with only the URL.
