@@ -9,13 +9,14 @@ import type { ILoopGeo, INotationProps, IRect, TLoopEdge } from './editor.types'
 
 const EMPTY: INotationLayout = { steps: [], bars: [] };
 
-export function Notation({ pattern, version, visible, expanded, cursorOn, playhead, range, onSeek, onPickBar, onRange, onToggleExpand }: INotationProps) {
+export function Notation({ pattern, version, visible, expanded, cursorOn, follow, playhead, range, onFollow, onSeek, onPickBar, onRange, onToggleExpand }: INotationProps) {
   const { t } = useI18n();
   const wrapRef = useRef<HTMLDivElement>(null);
   const notationRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
   const layout = useRef<INotationLayout>(EMPTY);
   const cursorLine = useRef(-1);
+  const followLine = useRef(-1);
   const latest = useLatest({ pattern, playhead, cursorOn, visible, range });
   const [resized, setResized] = useState(0);
   const [drawn, setDrawn] = useState(0);
@@ -82,6 +83,16 @@ export function Notation({ pattern, version, visible, expanded, cursorOn, playhe
     highlight(playhead);
     moveCursor(playhead);
   }, [playhead, cursorOn, highlight, moveCursor]);
+
+  useEffect(() => {
+    const pos = follow && visible && playhead >= 0 ? layout.current.steps[playhead] : undefined;
+    const svg = notationRef.current ? notationRef.current.querySelector('svg') : null;
+    if (!pos || !svg) { followLine.current = -1; return; }
+    if (pos.line === followLine.current) return;
+    followLine.current = pos.line;
+    const top = svg.getBoundingClientRect().top;
+    onFollow(top + pos.top, top + pos.bottom);
+  }, [playhead, follow, visible, onFollow]);
 
   useLayoutEffect(() => {
     const wrap = wrapRef.current, svg = notationRef.current?.querySelector('svg');

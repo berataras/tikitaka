@@ -6,14 +6,14 @@ import { CountInIcon, MetronomeIcon } from './icons';
 import { RampPopover } from './RampPopover';
 import { clsx } from 'clsx';
 import { useLatest } from '../../hooks/useLatest';
-import { Minus, Music, Play, Plus, Repeat, Settings, Square, TextCursor, X } from 'lucide-react';
+import { LocateFixed, Minus, Music, Play, Plus, Repeat, Settings, Square, TextCursor, X } from 'lucide-react';
 import type { ITransportProps } from './editor.types';
 
 const [MIN_BEATS, MAX_BEATS] = LIMITS.beats;
 const BEATS = Array.from({ length: MAX_BEATS - MIN_BEATS + 1 }, (_, i) => MIN_BEATS + i);
 
 export function Transport(props: ITransportProps) {
-  const { playing, countdown, countIn, barLoop, barLoopDisabled, ramp, rampPlan, tempoLocked, bpm, beats, spb, loop, clickOn, showNotation, cursorOn, compact, actions, optionsOpen, onTogglePlay, onCountIn, onBarLoop, onRamp, onBpm, onBeats, onDivision, onLoop, onClick, onNotation, onCursor, onOptions } = props;
+  const { playing, countdown, countIn, barLoop, barLoopDisabled, ramp, rampPlan, tempoLocked, bpm, beats, spb, loop, clickOn, showNotation, cursorOn, follow, compact, actions, optionsOpen, onTogglePlay, onCountIn, onBarLoop, onRamp, onBpm, onBeats, onDivision, onLoop, onClick, onNotation, onCursor, onFollow, onOptions } = props;
   const { t } = useI18n();
   const [bpmText, setBpmText] = useState(String(bpm));
   const [shownBpm, setShownBpm] = useState(bpm);
@@ -110,6 +110,9 @@ export function Transport(props: ITransportProps) {
           <Repeat className="ico" strokeWidth={1.75} />
         </button>
         <RampPopover ramp={ramp} plan={rampPlan} disabled={!loop} onChange={onRamp} />
+        <button className={clsx('pe-icon-pill', { active: follow })} title={t('editor.followTitle')} aria-label={t('editor.follow')} aria-pressed={follow} onClick={onFollow}>
+          <LocateFixed className="ico" strokeWidth={1.75} />
+        </button>
       </div>
     </div>
   );

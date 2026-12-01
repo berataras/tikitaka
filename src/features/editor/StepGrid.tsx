@@ -4,6 +4,7 @@ import { INSTRUMENTS, isInstrumentKey } from '../../../shared/pattern-core';
 import { LEVELS, engine } from '../../audio/metronome-engine';
 import { useI18n } from '../../i18n/I18nProvider';
 import { withSticking, withTrackStep } from './pattern-edits';
+import { scrollBehavior } from './scroll';
 import { X } from 'lucide-react';
 import type { ICell, IGridBarProps, IPaint, IStepGridProps } from './editor.types';
 
@@ -65,10 +66,10 @@ export function StepGrid({ pattern, playhead, playing, range, onEditStart, onPai
       const lw = labels ? labels.offsetWidth : 0;
       const left = el.getBoundingClientRect().left - wrap.getBoundingClientRect().left + wrap.scrollLeft - lw;
       const right = left + el.offsetWidth + lw;
-      if (left < wrap.scrollLeft || right > wrap.scrollLeft + wrap.clientWidth) wrap.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+      if (left < wrap.scrollLeft || right > wrap.scrollLeft + wrap.clientWidth) wrap.scrollTo({ left: Math.max(0, left), behavior: scrollBehavior() });
     },
     scrollToEnd() {
-      if (wrapRef.current) wrapRef.current.scrollTo({ left: 1e6, behavior: 'smooth' });
+      if (wrapRef.current) wrapRef.current.scrollTo({ left: 1e6, behavior: scrollBehavior() });
     },
   }), []);
 

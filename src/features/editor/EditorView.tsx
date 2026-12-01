@@ -17,6 +17,7 @@ import { Transport } from './Transport';
 import { Notation } from './Notation';
 import { StepGrid } from './StepGrid';
 import { ArrangeModal } from './ArrangeModal';
+import { scrollBehavior } from './scroll';
 import { useLatest } from '../../hooks/useLatest';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import type { IPattern } from '../../../shared/pattern.types';
@@ -24,6 +25,7 @@ import type { IStepRange } from '../../audio/audio.types';
 import type { ILoopState, IRamp, IRampPlan, IStepGridHandle, TBarAction } from './editor.types';
 
 const current = () => patternStore.find(patternStore.get().activeId);
+const FOLLOW_GAP = 8;
 
 export function EditorView({ open }: { open: boolean }) {
   const { t } = useI18n();
@@ -60,6 +62,7 @@ export function EditorView({ open }: { open: boolean }) {
   }), [ui.ramp, patternBpm]);
   const playback = usePatternPlayback({ cur, loop, clickOn, countIn: ui.countIn, range: loopRange, ramp: ui.ramp.on ? rampPlan : null, open });
   const gridRef = useRef<IStepGridHandle>(null);
+  const mainRef = useRef<HTMLDivElement>(null);
   const tRef = useLatest(t);
   const openRef = useLatest(open);
   const { rewind, stopPlay, toggle: togglePlay, seek } = playback;
@@ -177,9 +180,27 @@ export function EditorView({ open }: { open: boolean }) {
   const playhead = playback.playhead < total ? playback.playhead : -1;
   const playheadBar = playhead < 0 ? -1 : Math.floor(playhead / n);
 
+  const following = ui.follow && playback.playing;
+
+  const reveal = useCallback((top: number, bottom: number, whole: boolean) => {
+    const main = mainRef.current;
+    const scroller = main && (narrow ? main : main.querySelector<HTMLElement>('.pe-scroll'));
+    if (!main || !scroller) return;
+    const head = narrow ? main.querySelector<HTMLElement>('.pe-transport') : null;
+    const box = scroller.getBoundingClientRect();
+    const viewTop = box.top + (head ? head.offsetHeight : 0);
+    const inView = whole ? top >= viewTop && bottom <= box.bottom : bottom > viewTop && top < box.bottom;
+    if (!inView) scroller.scrollTo({ top: scroller.scrollTop + top - viewTop - FOLLOW_GAP, behavior: scrollBehavior() });
+  }, [narrow]);
+
+  const followLine = useCallback((top: number, bottom: number) => reveal(top, bottom, true), [reveal]);
+
   useEffect(() => {
-    if (playback.playing && playheadBar >= 0) gridRef.current?.revealBar(playheadBar);
-  }, [playheadBar, playback.playing]);
+    if (!following || playheadBar < 0) return;
+    gridRef.current?.revealBar(playheadBar);
+    const wrap = showNotation ? null : mainRef.current?.querySelector('.pe-grid-wrap');
+    if (wrap) { const r = wrap.getBoundingClientRect(); reveal(r.top, r.bottom, false); }
+  }, [playheadBar, following, showNotation, reveal]);
 
   const closeArrange = useCallback(() => setArrangeOpen(false), []);
   const collapse = useCallback(() => setExpanded(false), []);
@@ -230,7 +251,7 @@ export function EditorView({ open }: { open: boolean }) {
             />
           )}
 
-          <div className={clsx('pe-main', { 'notation-only': expanded })}>
+          <div className={clsx('pe-main', { 'notation-only': expanded })} ref={mainRef}>
             <EditorHeader
               key={cur.id}
               name={cur.name}
@@ -255,6 +276,7 @@ export function EditorView({ open }: { open: boolean }) {
               clickOn={clickOn}
               showNotation={showNotation}
               cursorOn={ui.cursor}
+              follow={ui.follow}
               onTogglePlay={togglePlay}
               onCountIn={() => updateUi({ countIn: !ui.countIn })}
               onBarLoop={toggleBarLoop}
@@ -266,6 +288,7 @@ export function EditorView({ open }: { open: boolean }) {
               onClick={() => setClickOn(!clickOn)}
               onNotation={() => { setShowNotation(!showNotation); if (showNotation) setExpanded(false); refreshNotation(); }}
               onCursor={() => updateUi({ cursor: !ui.cursor })}
+              onFollow={() => updateUi({ follow: !ui.follow })}
               compact={narrow}
               actions={actions}
               optionsOpen={optionsOpen}
@@ -279,8 +302,10 @@ export function EditorView({ open }: { open: boolean }) {
                 visible={open && showNotation}
                 expanded={expanded}
                 cursorOn={ui.cursor}
+                follow={following}
                 playhead={playhead}
                 range={loopRange}
+                onFollow={followLine}
                 onSeek={onSeek}
                 onPickBar={pickBar}
                 onRange={(r) => setRange({ ...r, n: stepsPerBar })}

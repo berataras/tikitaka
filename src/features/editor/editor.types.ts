@@ -40,6 +40,7 @@ export interface IEditorUi {
   sideHidden: boolean;
   cursor: boolean;
   countIn: boolean;
+  follow: boolean;
   ramp: IRamp;
 }
 
@@ -136,6 +137,7 @@ export interface ITransportProps {
   clickOn: boolean;
   showNotation: boolean;
   cursorOn: boolean;
+  follow: boolean;
   onTogglePlay: () => void;
   onCountIn: () => void;
   onBarLoop: () => void;
@@ -147,6 +149,7 @@ export interface ITransportProps {
   onClick: () => void;
   onNotation: () => void;
   onCursor: () => void;
+  onFollow: () => void;
   compact: boolean;
   actions: ReactNode;
   optionsOpen: boolean;
@@ -203,8 +206,10 @@ export interface INotationProps {
   visible: boolean;
   expanded: boolean;
   cursorOn: boolean;
+  follow: boolean;
   playhead: number;
   range: IStepRange | null;
+  onFollow: (top: number, bottom: number) => void;
   onSeek: (step: number) => void;
   onPickBar: (bar: number) => void;
   onRange: (range: IStepRange) => void;
