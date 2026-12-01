@@ -47,9 +47,16 @@ export function Notation({ pattern, version, visible, expanded, cursorOn, playhe
   }, []);
 
   useEffect(() => {
-    const onResize = () => setResized((n) => n + 1);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    const el = notationRef.current;
+    if (!el) return;
+    let width = el.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth === width) return;
+      width = el.clientWidth;
+      setResized((n) => n + 1);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {

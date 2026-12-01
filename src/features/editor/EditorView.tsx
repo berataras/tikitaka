@@ -1,5 +1,6 @@
 import { clsx } from 'clsx';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { Dialog } from '@base-ui/react/dialog';
 import { engine } from '../../audio/metronome-engine';
 import { useI18n } from '../../i18n/I18nProvider';
 import { patternStore, usePatterns } from '../../patterns/pattern-store';
@@ -11,11 +12,13 @@ import { useEditorShortcuts } from './useEditorShortcuts';
 import { withAddedBar, withBarAction, withBeats, withClearedBars, withDivision, withMovedBar } from './pattern-edits';
 import { PatternList } from './PatternList';
 import { EditorHeader } from './EditorHeader';
+import { EditorActions } from './EditorActions';
 import { Transport } from './Transport';
 import { Notation } from './Notation';
 import { StepGrid } from './StepGrid';
 import { ArrangeModal } from './ArrangeModal';
 import { useLatest } from '../../hooks/useLatest';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import type { IPattern } from '../../../shared/pattern.types';
 import type { IStepRange } from '../../audio/audio.types';
 import type { ILoopState, IRamp, IRampPlan, IStepGridHandle, TBarAction } from './editor.types';
@@ -32,6 +35,11 @@ export function EditorView({ open }: { open: boolean }) {
   const [loop, setLoop] = useState(true);
   const [clickOn, setClickOn] = useState(false);
   const [arrangeOpen, setArrangeOpen] = useState(false);
+  const narrow = useMediaQuery('(max-width: 900px)');
+  const [drawer, setDrawer] = useState(false);
+  const drawerOpen = narrow && drawer && open;
+  const [options, setOptions] = useState(false);
+  const optionsOpen = narrow && options && open;
   const [range, setRange] = useState<ILoopState | null>(null);
   const [notationVersion, refreshNotation] = useReducer((n: number) => n + 1, 0);
   const { ui, updateUi } = useEditorUi(refreshNotation);
@@ -176,34 +184,59 @@ export function EditorView({ open }: { open: boolean }) {
   const closeArrange = useCallback(() => setArrangeOpen(false), []);
   const collapse = useCallback(() => setExpanded(false), []);
 
-  useEditorShortcuts({ open, arrangeOpen, expanded, onTogglePlay: togglePlay, onUndo: undo, onRedo: redo, onCollapse: collapse });
+  useEditorShortcuts({ open, arrangeOpen: arrangeOpen || drawerOpen || optionsOpen, expanded, onTogglePlay: togglePlay, onUndo: undo, onRedo: redo, onCollapse: collapse });
+
+  const actions = cur && (
+    <EditorActions
+      name={cur.name}
+      canUndo={history.canUndo}
+      canRedo={history.canRedo}
+      onArrange={() => setArrangeOpen(true)}
+      onUndo={undo}
+      onRedo={redo}
+      onClear={() => edit(withClearedBars)}
+      onDelete={remove}
+    />
+  );
 
   return (
     <section className={clsx('editor', { 'side-hidden': ui.sideHidden })} hidden={!open}>
       {cur && (
         <>
-          <PatternList
-            items={items}
-            activeId={cur.id}
-            onSelect={select}
-            onNew={() => select(patternStore.create(bpm, t('editor.untitled')))}
-            onDuplicate={duplicate}
-            onHide={() => updateUi({ sideHidden: true })}
-          />
+          {narrow ? (
+            <Dialog.Root open={drawerOpen} onOpenChange={setDrawer}>
+              <Dialog.Portal>
+                <Dialog.Backdrop className="overlay-backdrop" />
+                <Dialog.Popup className="pe-drawer" aria-label={t('editor.patterns')}>
+                  <PatternList
+                    items={items}
+                    activeId={cur.id}
+                    onSelect={(p) => { setDrawer(false); select(p); }}
+                    onNew={() => { setDrawer(false); select(patternStore.create(bpm, t('editor.untitled'))); }}
+                    onDuplicate={() => { setDrawer(false); duplicate(); }}
+                    onHide={() => setDrawer(false)}
+                  />
+                </Dialog.Popup>
+              </Dialog.Portal>
+            </Dialog.Root>
+          ) : (
+            <PatternList
+              items={items}
+              activeId={cur.id}
+              onSelect={select}
+              onNew={() => select(patternStore.create(bpm, t('editor.untitled')))}
+              onDuplicate={duplicate}
+              onHide={() => updateUi({ sideHidden: true })}
+            />
+          )}
 
           <div className={clsx('pe-main', { 'notation-only': expanded })}>
             <EditorHeader
               key={cur.id}
               name={cur.name}
-              canUndo={history.canUndo}
-              canRedo={history.canRedo}
-              onShowSide={() => updateUi({ sideHidden: false })}
+              actions={narrow ? null : actions}
+              onShowSide={() => (narrow ? setDrawer(true) : updateUi({ sideHidden: false }))}
               onRename={(name) => { const p = current(); if (p) patternStore.persist({ ...p, name }); }}
-              onArrange={() => setArrangeOpen(true)}
-              onUndo={undo}
-              onRedo={redo}
-              onClear={() => edit(withClearedBars)}
-              onDelete={remove}
             />
 
             <Transport
@@ -233,6 +266,10 @@ export function EditorView({ open }: { open: boolean }) {
               onClick={() => setClickOn(!clickOn)}
               onNotation={() => { setShowNotation(!showNotation); if (showNotation) setExpanded(false); refreshNotation(); }}
               onCursor={() => updateUi({ cursor: !ui.cursor })}
+              compact={narrow}
+              actions={actions}
+              optionsOpen={optionsOpen}
+              onOptions={setOptions}
             />
 
             <div className="pe-scroll">

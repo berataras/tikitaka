@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 import type { IBar, IPattern, TInstrumentKey } from '../../../shared/pattern.types';
 import type { IStepRange } from '../../audio/audio.types';
 import type { TKey, TTranslate } from '../../i18n/i18n.types';
@@ -147,14 +147,23 @@ export interface ITransportProps {
   onClick: () => void;
   onNotation: () => void;
   onCursor: () => void;
+  compact: boolean;
+  actions: ReactNode;
+  optionsOpen: boolean;
+  onOptions: (open: boolean) => void;
 }
 
 export interface IEditorHeaderProps {
   name: string;
-  canUndo: boolean;
-  canRedo: boolean;
+  actions: ReactNode;
   onShowSide: () => void;
   onRename: (name: string) => void;
+}
+
+export interface IEditorActionsProps {
+  name: string;
+  canUndo: boolean;
+  canRedo: boolean;
   onArrange: () => void;
   onUndo: () => void;
   onRedo: () => void;

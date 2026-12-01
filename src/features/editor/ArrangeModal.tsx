@@ -134,8 +134,8 @@ export function ArrangeModal({ open, pattern, onMove, onDup, onDel, onClose }: I
       }}
     >
       <Dialog.Portal>
-        <Dialog.Backdrop className="pe-modal-backdrop" />
-        <Dialog.Popup className="pe-modal-box" onKeyDown={(e) => { if (e.key.startsWith('Arrow')) e.preventBaseUIHandler(); }}>
+        <Dialog.Backdrop className="overlay-backdrop" />
+        <Dialog.Popup className="pe-arrange-sheet" onKeyDown={(e) => { if (e.key.startsWith('Arrow')) e.preventBaseUIHandler(); }}>
           <header className="pe-modal-head">
             <div>
               <Dialog.Title render={<h2 />}>{t('editor.arrange')}</Dialog.Title>

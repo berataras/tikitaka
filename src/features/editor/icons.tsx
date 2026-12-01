@@ -16,6 +16,15 @@ export const CountInIcon = () => (
   </Icon>
 );
 
+export const MetronomeIcon = () => (
+  <Icon>
+    <path d="M9.5 3h5L19 21H5z" />
+    <path d="M6.6 15h10.8" />
+    <path d="M12 15l5-9.5" />
+    <circle cx="14.9" cy="9.5" r="1.3" />
+  </Icon>
+);
+
 
 export const GoogleIcon = () => (
   <svg viewBox="0 0 24 24" width={18} height={18} aria-hidden="true">

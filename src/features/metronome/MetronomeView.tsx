@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Dialog } from '@base-ui/react/dialog';
 import { engine } from '../../audio/metronome-engine';
 import { useEngineRunning } from '../../audio/useEngineRunning';
 import { useI18n } from '../../i18n/I18nProvider';
@@ -13,7 +14,8 @@ import { BackingGroove } from './BackingGroove';
 import { PracticeTools } from './PracticeTools';
 import { useLatest } from '../../hooks/useLatest';
 import { rampBpm } from './tempo-ramp';
-import { Play, Square } from 'lucide-react';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { Play, Settings, Square } from 'lucide-react';
 import type { IMetronomeViewProps, ITrainer } from './metronome.types';
 
 const TRAINER: ITrainer = { ttOn: false, ttStart: '80', ttEnd: '140', ttStep: '5', ttBars: '4', gapOn: false, gapPlay: '2', gapMute: '2' };
@@ -28,6 +30,10 @@ export function MetronomeView({ view, onOpenEditor }: IMetronomeViewProps) {
   const editorOpen = view === 'editor';
   const editorOpenRef = useLatest(editorOpen);
   const { tap, buttonRef } = useTapTempo();
+  const [grooveOn, setGrooveOn] = useState(false);
+  const narrow = useMediaQuery('(max-width: 1080px)');
+  const [sheet, setSheet] = useState(false);
+  const sheetOpen = narrow && sheet && view === 'metronome';
 
   const stop = useCallback(() => engine.stop(), []);
   const timer = usePracticeTimer(running, stop);
@@ -62,7 +68,7 @@ export function MetronomeView({ view, onOpenEditor }: IMetronomeViewProps) {
   }, [trainerRef, editorOpenRef]);
 
   useEffect(() => {
-    if (view !== 'metronome') return;
+    if (view !== 'metronome' || sheetOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement && e.target.type === 'number') return;
       const { bpm } = metronomeSettings.get();
@@ -77,7 +83,17 @@ export function MetronomeView({ view, onOpenEditor }: IMetronomeViewProps) {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [view, toggle, tap, onOpenEditor]);
+  }, [view, sheetOpen, toggle, tap, onOpenEditor]);
+
+  const panel = (
+    <>
+      <MetronomeSettings settings={settings} onClose={narrow ? () => setSheet(false) : undefined} />
+      <h2 className="mt">{t('metro.practiceTools')}</h2>
+      <PracticeTimer timer={timer} />
+      <BackingGroove settings={settings} editorOpen={editorOpen} on={grooveOn} onToggle={setGrooveOn} />
+      <PracticeTools trainer={trainer} onChange={(patch) => setTrainer((prev) => ({ ...prev, ...patch }))} />
+    </>
+  );
 
   return (
     <div className="layout">
@@ -89,15 +105,24 @@ export function MetronomeView({ view, onOpenEditor }: IMetronomeViewProps) {
             {running ? <Square fill="currentColor" strokeWidth={1.5} /> : <Play fill="currentColor" strokeWidth={1.5} />}
           </span>
         </button>
+        {narrow && (
+          <button className="to-settings" onClick={() => setSheet(true)}>
+            <Settings strokeWidth={2} />
+            {t('metro.settings')}
+          </button>
+        )}
       </main>
 
-      <aside className="settings">
-        <MetronomeSettings settings={settings} />
-        <h2 className="mt">{t('metro.practiceTools')}</h2>
-        <PracticeTimer timer={timer} />
-        <BackingGroove settings={settings} editorOpen={editorOpen} />
-        <PracticeTools trainer={trainer} onChange={(patch) => setTrainer((prev) => ({ ...prev, ...patch }))} />
-      </aside>
+      {narrow ? (
+        <Dialog.Root open={sheetOpen} onOpenChange={setSheet}>
+          <Dialog.Portal keepMounted>
+            <Dialog.Backdrop className="overlay-backdrop" />
+            <Dialog.Popup className="settings settings-sheet" aria-label={t('metro.settings')}>{panel}</Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ) : (
+        <aside className="settings">{panel}</aside>
+      )}
     </div>
   );
 }

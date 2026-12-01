@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { engine } from '../../audio/metronome-engine';
 import { useI18n } from '../../i18n/I18nProvider';
 import { MY_PATTERNS, toGroove } from '../../patterns/pattern-groove';
@@ -11,10 +11,9 @@ import type { IBackingGrooveProps } from './metronome.types';
 
 const CHIPS = [...GENRES, MY_PATTERNS];
 
-export function BackingGroove({ settings, editorOpen }: IBackingGrooveProps) {
+export function BackingGroove({ settings, editorOpen, on, onToggle }: IBackingGrooveProps) {
   const { t } = useI18n();
   const { items } = usePatterns();
-  const [on, setOn] = useState(false);
   const { genre, grooveIdx } = settings;
 
   const list = useMemo(() => {
@@ -38,12 +37,12 @@ export function BackingGroove({ settings, editorOpen }: IBackingGrooveProps) {
     <div className="tool">
       <div className="toggle-row">
         <h3>{t('metro.backingGroove')}</h3>
-        <label className="switch"><input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} /><span /></label>
+        <label className="switch"><input type="checkbox" checked={on} onChange={(e) => onToggle(e.target.checked)} /><span /></label>
       </div>
       <div className={clsx('groove-box', { off: !on })}>
         <div className="chips">
           {CHIPS.map((name) => (
-            <button key={name} className={clsx({ active: genre === name })} onClick={() => { metronomeSettings.setGenre(name); setOn(true); }}>{label(name)}</button>
+            <button key={name} className={clsx({ active: genre === name })} onClick={() => { metronomeSettings.setGenre(name); onToggle(true); }}>{label(name)}</button>
           ))}
         </div>
         <div className="player">

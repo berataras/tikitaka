@@ -48,9 +48,16 @@ export interface ITempoControlsProps {
   tapRef: RefObject<HTMLButtonElement | null>;
 }
 
+export interface IMetronomeSettingsProps {
+  settings: IMetronomeSettings;
+  onClose?: () => void;
+}
+
 export interface IBackingGrooveProps {
   settings: IMetronomeSettings;
   editorOpen: boolean;
+  on: boolean;
+  onToggle: (on: boolean) => void;
 }
 
 export interface IPracticeToolsProps {
