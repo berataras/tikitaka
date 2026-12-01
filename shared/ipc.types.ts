@@ -1,3 +1,4 @@
+import type { TSignInProvider } from './account.types';
 import type { IPattern } from './pattern.types';
 
 export type TAgentStatus = 'connected' | 'outdated' | 'not_connected' | 'not_installed' | 'error';
@@ -27,7 +28,7 @@ export interface IAgentsApi {
 
 export interface IAccountApi {
   get: () => Promise<unknown>;
-  signIn: () => Promise<unknown>;
+  signIn: (provider: TSignInProvider) => Promise<unknown>;
   signOut: () => Promise<unknown>;
   deleteAccount: () => Promise<unknown>;
   updateUsername: (username: string) => Promise<unknown>;

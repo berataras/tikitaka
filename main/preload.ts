@@ -23,7 +23,7 @@ const api: IDesktopApi = {
   },
   account: {
     get: () => ipcRenderer.invoke('account:get'),
-    signIn: () => ipcRenderer.invoke('account:sign-in'),
+    signIn: (provider) => ipcRenderer.invoke('account:sign-in', provider),
     signOut: () => ipcRenderer.invoke('account:sign-out'),
     deleteAccount: () => ipcRenderer.invoke('account:delete'),
     updateUsername: (username) => ipcRenderer.invoke('account:username', username),

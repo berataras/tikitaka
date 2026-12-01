@@ -5,7 +5,7 @@ import { createLocalRepository } from '../patterns/local-repository';
 import { createFileCacheStore } from './cache-store';
 import { createTokenStore } from './token-store';
 import { waitForBrowserSignIn } from './browser-sign-in';
-import type { IAccountState } from '../../shared/account.types';
+import type { IAccountState, TSignInProvider } from '../../shared/account.types';
 import type { IAccountDeps } from './account.types';
 
 const SIGNED_OUT: IAccountState = { user: null, sync: 'online', pending: 0 };
@@ -59,8 +59,8 @@ export function createAccount({ dir, apiUrl, current, swap }: IAccountDeps) {
     repo.refreshUser().catch(() => {});
   }
 
-  async function runSignIn() {
-    const code = await waitForBrowserSignIn(apiUrl);
+  async function runSignIn(provider: TSignInProvider) {
+    const code = await waitForBrowserSignIn(apiUrl, provider);
     token = await client.exchangeCode(code);
     try {
       const user = await client.me();
@@ -78,9 +78,9 @@ export function createAccount({ dir, apiUrl, current, swap }: IAccountDeps) {
     }
   }
 
-  function signIn() {
+  function signIn(provider: TSignInProvider) {
     if (session) return Promise.resolve(state());
-    if (!signingIn) signingIn = runSignIn().finally(() => { signingIn = null; });
+    if (!signingIn) signingIn = runSignIn(provider).finally(() => { signingIn = null; });
     return signingIn;
   }
 

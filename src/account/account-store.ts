@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { isRecord } from '../../shared/pattern-core';
 import { toUser } from '../../shared/api-client';
-import type { IAccountState, TSyncState, TUsernameError } from '../../shared/account.types';
+import type { IAccountState, TSignInProvider, TSyncState, TUsernameError } from '../../shared/account.types';
 
 const api = window.tikitaka.account;
 const SYNC_STATES: TSyncState[] = ['online', 'offline', 'syncing'];
@@ -36,7 +36,7 @@ const subscribe = (fn: () => void) => {
 export const accountStore = {
   get: () => state,
   isLoaded: () => loaded,
-  signIn: async () => set(await api.signIn()),
+  signIn: async (provider: TSignInProvider) => set(await api.signIn(provider)),
   signOut: async () => set(await api.signOut()),
   deleteAccount: async () => set(await api.deleteAccount()),
   updateUsername: async (username: string): Promise<TUsernameError | null> => {

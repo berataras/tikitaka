@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { accountStore } from '../../account/account-store';
 import { useI18n } from '../../i18n/I18nProvider';
-import { GoogleIcon } from '../editor/icons';
+import { AppleIcon, GoogleIcon } from '../editor/icons';
 import logo from '../../logo.svg';
 import type { TKey } from '../../i18n/i18n.types';
+import type { TSignInProvider } from '../../../shared/account.types';
 
 const SITE = 'https://usetikitaka.com';
 const MARK = '\u0001';
@@ -17,11 +18,11 @@ export function SignInCard() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  async function signIn() {
+  async function signIn(provider: TSignInProvider) {
     setBusy(true);
     setFailed(false);
     try {
-      await accountStore.signIn();
+      await accountStore.signIn(provider);
     } catch (err) {
       console.error('account', err);
       setFailed(true);
@@ -34,10 +35,16 @@ export function SignInCard() {
       <img className="auth-logo" src={logo} alt="" />
       <h1>{t('signIn.title')}</h1>
       <p>{t('signIn.text')}</p>
-      <button className="auth-google" disabled={busy} onClick={signIn}>
-        <GoogleIcon />
-        {t('signIn.google')}
-      </button>
+      <div className="auth-buttons">
+        <button className="auth-google" disabled={busy} onClick={() => signIn('google')}>
+          <GoogleIcon />
+          {t('signIn.google')}
+        </button>
+        <button className="auth-apple" disabled={busy} onClick={() => signIn('apple')}>
+          <AppleIcon />
+          {t('signIn.apple')}
+        </button>
+      </div>
       {busy && <p className="auth-wait">{t('account.waiting')}</p>}
       {failed && <p className="auth-error" role="alert">{t('signIn.failed')}</p>}
       <p className="auth-legal">

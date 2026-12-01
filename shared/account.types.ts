@@ -2,6 +2,8 @@ import type { IPattern } from './pattern.types';
 
 export type TSyncState = 'online' | 'offline' | 'syncing';
 
+export type TSignInProvider = 'google' | 'apple';
+
 export interface IAccountUser {
   id: string;
   name: string;

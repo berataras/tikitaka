@@ -2,10 +2,11 @@ import crypto from 'node:crypto';
 import http from 'node:http';
 import { shell } from 'electron';
 import { CodedError } from '../../shared/errors';
+import type { TSignInProvider } from '../../shared/account.types';
 
 const TIMEOUT_MS = 5 * 60 * 1000;
 
-export function waitForBrowserSignIn(apiUrl: string) {
+export function waitForBrowserSignIn(apiUrl: string, provider: TSignInProvider) {
   const state = crypto.randomBytes(16).toString('hex');
 
   return new Promise<string>((resolve, reject) => {
@@ -37,7 +38,7 @@ export function waitForBrowserSignIn(apiUrl: string) {
         finish(new CodedError('sign_in_failed', 'Could not open a local port.'), null);
         return;
       }
-      shell.openExternal(`${apiUrl}/desktop/sign-in?port=${address.port}&state=${state}`).catch((err: unknown) => {
+      shell.openExternal(`${apiUrl}/desktop/sign-in?port=${address.port}&state=${state}&provider=${provider}`).catch((err: unknown) => {
         finish(err instanceof Error ? err : new CodedError('sign_in_failed', 'Could not open the browser.'), null);
       });
     });
