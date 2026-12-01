@@ -8,7 +8,8 @@ import type { IMetronomeSettings, TBeatView } from './metronome.types';
 const KEY = 'tikitaka-settings';
 const listeners = new Set<() => void>();
 
-const isSound = (v: unknown): v is TSound => v === 'click' || v === 'wood' || v === 'drums';
+const SOUNDS: TSound[] = ['click', 'click-loud', 'wood', 'wood-loud', 'drums'];
+const isSound = (v: unknown): v is TSound => SOUNDS.some((s) => s === v);
 const isView = (v: unknown): v is TBeatView => v === 'bars' || v === 'numbers';
 const numOr = (v: unknown, fallback: number) => (typeof v === 'number' && v ? v : fallback);
 

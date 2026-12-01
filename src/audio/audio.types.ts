@@ -1,6 +1,14 @@
 import type { TTracks } from '../../shared/pattern.types';
+import type { TVoiceTone } from '../../shared/voices.types';
 
-export type TSound = 'click' | 'wood' | 'drums';
+export type TSound = 'click' | 'click-loud' | 'wood' | 'wood-loud' | 'drums';
+
+export type TVoiceKind = 'click' | 'wood';
+
+export interface ISoundVoice {
+  kind: TVoiceKind;
+  tone: TVoiceTone;
+}
 
 export type TBeatKind = 'accent' | 'normal' | 'ghost' | 'sub';
 

@@ -9,7 +9,9 @@ const BEATS = [1, 2, 3, 4, 5, 6, 7, 8];
 const SUBS = [1, 2, 3, 4];
 const SOUNDS: { value: TSound; label: TKey }[] = [
   { value: 'click', label: 'metro.classicClick' },
+  { value: 'click-loud', label: 'metro.clickLoud' },
   { value: 'wood', label: 'metro.woodblock' },
+  { value: 'wood-loud', label: 'metro.woodLoud' },
   { value: 'drums', label: 'metro.drumKit' },
 ];
 const VIEWS: { value: TBeatView; label: TKey }[] = [

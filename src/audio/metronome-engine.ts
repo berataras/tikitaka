@@ -1,11 +1,20 @@
 import { INSTRUMENT_KEYS } from '../../shared/pattern-core';
+import { VOICE_TONES, clickWave, voiceHold, woodWave } from '../../shared/voices';
 import { ACCENT_BEAT, NORMAL_BEAT, beatKind } from './beat-states';
 import type { TInstrumentKey } from '../../shared/pattern.types';
-import type { IAudioGraph, IGroove, IGrooveStep, IStartOptions, ITick, TBeatKind, TBeatState, TLayer, TSound } from './audio.types';
+import type { TVoiceTone } from '../../shared/voices.types';
+import type { IAudioGraph, IGroove, IGrooveStep, ISoundVoice, IStartOptions, ITick, TBeatKind, TBeatState, TLayer, TSound } from './audio.types';
 
 export const LEVELS: Record<string, number> = { x: 0.9, X: 1, g: 0.35 };
 const LAYER_GAIN: Record<TLayer, number> = { ghost: 0.35, normal: 0.8, accent: 1 };
 const LAYER_LEVEL: Record<TLayer, number> = { ghost: 0.35, normal: 0.9, accent: 1 };
+const SOUND_VOICES: Record<Exclude<TSound, 'drums'>, ISoundVoice> = {
+  click: { kind: 'click', tone: 'normal' },
+  'click-loud': { kind: 'click', tone: 'loud' },
+  wood: { kind: 'wood', tone: 'normal' },
+  'wood-loud': { kind: 'wood', tone: 'loud' },
+};
+const CUE_INTERVAL = 1;
 
 export class MetronomeEngine {
   running = false;
@@ -32,6 +41,7 @@ export class MetronomeEngine {
   private grooveDone = false;
   private audio: IAudioGraph | null = null;
   private samples: Partial<Record<TInstrumentKey, AudioBuffer>> = {};
+  private voices = new Map<string, AudioBuffer>();
   private sampleData: Partial<Record<TInstrumentKey, ArrayBuffer>> = {};
   private nextTime = 0;
   private grooveTime = 0;
@@ -151,7 +161,7 @@ export class MetronomeEngine {
   cue(accent: boolean) {
     const { ctx } = this.ensureCtx();
     if (ctx.state === 'suspended') ctx.resume();
-    this.click(ctx.currentTime + 0.01, accent ? 1500 : 1000, 0.6);
+    this.click(ctx.currentTime + 0.01, accent ? 1500 : 1000, 0.6, 'normal', CUE_INTERVAL);
   }
 
   setVolume(v: number) {
@@ -229,13 +239,16 @@ export class MetronomeEngine {
   }
 
   private play(t: number, kind: TBeatKind) {
-    if (this.sound === 'click') {
+    if (this.sound === 'drums') return this.drums(t, kind);
+    const voice = SOUND_VOICES[this.sound];
+    const interval = 60 / this.bpm / this.subdivision;
+    if (voice.kind === 'click') {
       const g = { accent: 1, normal: 1, ghost: 0.4, sub: 0.45 }[kind];
-      this.click(t, kind === 'accent' ? 1200 : 900, g);
-    } else if (this.sound === 'wood') {
+      this.click(t, kind === 'accent' ? 1200 : 900, g, voice.tone, interval);
+    } else {
       const lvl = { accent: 1, normal: 0.7, ghost: 0.3, sub: 0.35 }[kind];
-      this.wood(t, kind === 'accent' ? 1100 : kind === 'sub' ? 650 : 800, lvl);
-    } else this.drums(t, kind);
+      this.wood(t, kind === 'accent' ? 1100 : kind === 'sub' ? 650 : 800, lvl, voice.tone, interval);
+    }
   }
 
   private env(t: number, peak: number, decay: number) {
@@ -257,11 +270,25 @@ export class MetronomeEngine {
     return g;
   }
 
-  private click(t: number, freq: number, lvl: number) {
-    const o = this.graph.ctx.createOscillator();
-    o.type = 'sine'; o.frequency.value = freq;
-    o.connect(this.hitEnv(t, lvl, 0.05));
-    o.start(t); o.stop(t + 0.05);
+  private voice(key: string, t: number, make: (sampleRate: number) => Float32Array<ArrayBuffer>) {
+    const { ctx, master } = this.graph;
+    let buf = this.voices.get(key);
+    if (!buf) {
+      const data = make(ctx.sampleRate);
+      buf = ctx.createBuffer(1, data.length, ctx.sampleRate);
+      buf.copyToChannel(data, 0);
+      this.voices.set(key, buf);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(master);
+    src.start(t);
+  }
+
+  private click(t: number, freq: number, lvl: number, toneKey: TVoiceTone, interval: number) {
+    const tone = VOICE_TONES[toneKey];
+    const hold = voiceHold(tone, interval);
+    this.voice(`click ${toneKey} ${freq} ${lvl} ${hold}`, t, (rate) => clickWave(rate, freq, lvl, tone, hold));
   }
 
   private tone(t: number, freq: number, lvl: number, decay: number, type: OscillatorType) {
@@ -271,15 +298,10 @@ export class MetronomeEngine {
     o.start(t); o.stop(t + decay + 0.02);
   }
 
-  private wood(t: number, freq: number, lvl: number) {
-    const { ctx } = this.graph;
-    const o = ctx.createOscillator();
-    const bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 8;
-    o.type = 'triangle'; o.frequency.setValueAtTime(freq * 1.5, t);
-    o.frequency.exponentialRampToValueAtTime(freq, t + 0.01);
-    o.connect(bp); bp.connect(this.hitEnv(t, lvl * 1.25, 0.06));
-    o.start(t); o.stop(t + 0.1);
+  private wood(t: number, freq: number, lvl: number, toneKey: TVoiceTone, interval: number) {
+    const tone = VOICE_TONES[toneKey];
+    const hold = voiceHold(tone, interval);
+    this.voice(`wood ${toneKey} ${freq} ${lvl} ${hold}`, t, (rate) => woodWave(rate, freq, lvl, tone, hold));
   }
 
   private noise(t: number, lvl: number, decay: number, filterType: BiquadFilterType, freq: number) {
@@ -325,7 +347,7 @@ export class MetronomeEngine {
       if (level) this.hit(key, t, level);
     }
     const at = i + g.offset;
-    if (g.click && at % g.spb === 0) this.click(t, (at / g.spb) % g.beats === 0 ? 1500 : 1000, 0.55);
+    if (g.click && at % g.spb === 0) this.click(t, (at / g.spb) % g.beats === 0 ? 1500 : 1000, 0.55, 'normal', 60 / this.bpm);
   }
 
   private hit(key: TInstrumentKey, t: number, level: number) {

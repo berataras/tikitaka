@@ -69,7 +69,7 @@ Open the DMG and drag **tikitaka** into **Applications**.
 - **Beats**: 1–8 beats per bar; click a beat to cycle it through accent → normal → ghost → mute
 - **Subdivision**: quarter notes, eighths, triplets, sixteenths
 - **Beat display**: Bars or Numbers, chosen in the settings panel
-- **Sound styles**: Classic Click, Woodblock, Drum Kit
+- **Sound styles**: Click, Click (loud), Wood, Wood (loud), Drums
 - **Volume** control
 - **Practice Timer**: 1 / 3 / 5 / 10 minutes, stops automatically
 - **Backing Groove**: original drum patterns in 12 genres (Rock, Pop, Blues, Jazz, Bossa Nova, Forró, Reggae, Latin, Hip Hop / RnB, Gospel & Tribal, 6/8 Grooves), with previous / next to switch patterns, plus your own patterns from the Drum Editor under **My Patterns**
@@ -103,7 +103,7 @@ Open the DMG and drag **tikitaka** into **Applications**.
 
 ### Sounds
 
-- The clicks (Classic Click, Woodblock) are synthesized in real time.
+- The clicks (Click, Wood and their loud versions) are synthesized once into audio buffers when first played. The loud versions hold the tone longer and add harmonics so they carry on small speakers.
 - The drums are synthesized by default. If you put your own recorded samples in `src/public/sounds/`, the app plays them instead: one Opus file per drum, named `tk-kick.ogg`, `tk-snare.ogg`, `tk-cross.ogg`, `tk-tom1.ogg`, `tk-tom2.ogg`, `tk-tom3.ogg`, `tk-hihat.ogg`, `tk-openhat.ogg`, `tk-pedal.ogg`, `tk-crash.ogg`, `tk-ride.ogg`. Any drum without a file falls back to the synthesized sound. Ghost / normal / accent are gain levels of the same file.
 - `scripts/make-drum-sounds.js` builds these files from a folder of `<key>.mp3` / `<key>.wav` files (e.g. `kick.wav`, `hihat.mp3`): it trims leading silence, adds a short fade-out, peak-normalizes to -6 dBFS and encodes to Opus. It needs `ffmpeg`.
 
